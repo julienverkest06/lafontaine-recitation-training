@@ -14,9 +14,9 @@ test.describe('Rubrique Jeux — Le Corbeau et le Renard 3D', () => {
 
     await page.goto('#/jeux/corbeau-renard');
 
-    // Games tab is active
-    const gamesTab = page.getByRole('tab', { name: 'Jeux' });
-    await expect(gamesTab).toHaveAttribute('aria-selected', 'true');
+    // Games link is active in top navigation
+    const gamesLink = page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Jeux' });
+    await expect(gamesLink).toHaveAttribute('aria-current', 'page');
 
     // Canvas with HTML-in-Canvas attributes is mounted & visible
     const canvas = page.locator('canvas[layoutsubtree][content="drawable"]');

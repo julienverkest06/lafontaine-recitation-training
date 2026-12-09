@@ -20,6 +20,7 @@ interface FableReaderProps {
   onPreferencesChange: (next: ReaderPreferences) => void;
   onSelectPoem: (poem: Poem) => void;
   onStartRecitation: (poem: Poem) => void;
+  onBackToAnthology?: () => void;
 }
 
 const FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
@@ -36,6 +37,7 @@ export function FableReader({
   onPreferencesChange,
   onSelectPoem,
   onStartRecitation,
+  onBackToAnthology,
 }: FableReaderProps) {
   const { prev, next } = getAdjacentFables(poems, poem.id);
   const definitionsCount = countEnrichedTerms(poem.enrichedContent);
@@ -44,6 +46,18 @@ export function FableReader({
     <div className="space-y-6">
       <Card className="w-full border border-indigo-100/80">
         <div className="flex flex-col gap-4 pb-6 mb-6 border-b border-gray-100">
+          {onBackToAnthology && (
+            <div>
+              <button
+                type="button"
+                onClick={onBackToAnthology}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 hover:text-indigo-900 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                Retour au recueil
+              </button>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <ReaderControls
               preferences={preferences}
