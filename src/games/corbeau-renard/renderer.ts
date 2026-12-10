@@ -28,6 +28,7 @@ import {
 
 interface GpuMesh {
   vao: WebGLVertexArrayObject;
+  buffers: WebGLBuffer[];
   indexCount: number;
 }
 
@@ -278,30 +279,36 @@ function uploadMesh(gl: WebGL2RenderingContext, mesh: MeshData): GpuMesh {
   if (!vao) throw new Error('Unable to create VAO');
   gl.bindVertexArray(vao);
 
+  const buffers: WebGLBuffer[] = [];
+
   const posBuf = gl.createBuffer();
+  if (posBuf) buffers.push(posBuf);
   gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
   gl.bufferData(gl.ARRAY_BUFFER, mesh.positions, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
 
   const normBuf = gl.createBuffer();
+  if (normBuf) buffers.push(normBuf);
   gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
   gl.bufferData(gl.ARRAY_BUFFER, mesh.normals, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(1);
   gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
 
   const uvBuf = gl.createBuffer();
+  if (uvBuf) buffers.push(uvBuf);
   gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
   gl.bufferData(gl.ARRAY_BUFFER, mesh.uvs, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(2);
   gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
 
   const idxBuf = gl.createBuffer();
+  if (idxBuf) buffers.push(idxBuf);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
 
   gl.bindVertexArray(null);
-  return { vao, indexCount: mesh.indices.length };
+  return { vao, buffers, indexCount: mesh.indices.length };
 }
 
 export class CorbeauRenardRenderer {
@@ -1044,6 +1051,46 @@ export class CorbeauRenardRenderer {
     ctx.ellipse(toPxX(state.foxX), toPxY(GROUND_Y + 0.55), width * 0.036, height * 0.08, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    // Floating speech bubble & score popup in 2D fallback mode
+    if (state.speechBubble) {
+      const boxW = Math.min(width * 0.62, 460);
+      const boxH = state.speechBubble.subtext ? 74 : 50;
+      const boxX = (width - boxW) / 2;
+      const boxY = height * 0.28;
+      ctx.fillStyle =
+        state.speechBubble.speaker === 'fox'
+          ? 'rgba(255, 249, 232, 0.96)'
+          : 'rgba(28, 25, 32, 0.94)';
+      ctx.strokeStyle = state.speechBubble.speaker === 'fox' ? '#a62e1c' : '#f5c542';
+      ctx.lineWidth = 3;
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = state.speechBubble.speaker === 'fox' ? '#1c1510' : '#fdf4d7';
+      ctx.font = 'italic 700 18px Lora, Georgia, serif';
+      ctx.fillText(
+        state.speechBubble.text,
+        width / 2,
+        boxY + (state.speechBubble.subtext ? 30 : 32),
+        boxW - 24
+      );
+      if (state.speechBubble.subtext) {
+        ctx.fillStyle = state.speechBubble.speaker === 'fox' ? '#9e321e' : '#f5c542';
+        ctx.font = '600 14px Lora, Georgia, serif';
+        ctx.fillText(state.speechBubble.subtext, width / 2, boxY + 56, boxW - 24);
+      }
+      ctx.textAlign = 'left';
+    }
+
+    if (state.lastScorePopup) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#a62e1c';
+      ctx.font = 'italic 700 20px Lora, Georgia, serif';
+      ctx.fillText(state.lastScorePopup.text, toPxX(state.foxX), toPxY(GROUND_Y + 1.35));
+      ctx.textAlign = 'left';
+    }
   }
 
   public dispose(): void {
@@ -1054,5 +1101,21 @@ export class CorbeauRenardRenderer {
     if (this.htmlQuadProgram) gl.deleteProgram(this.htmlQuadProgram);
     if (this.hudSlot) gl.deleteTexture(this.hudSlot.texture);
     if (this.bubbleSlot) gl.deleteTexture(this.bubbleSlot.texture);
+    if (this.emptyVao) gl.deleteVertexArray(this.emptyVao);
+
+    const meshes = [
+      this.sphereMesh,
+      this.cylinderMesh,
+      this.taperedMesh,
+      this.coneMesh,
+      this.quadMesh,
+    ];
+    for (const mesh of meshes) {
+      if (!mesh) continue;
+      for (const buffer of mesh.buffers) {
+        gl.deleteBuffer(buffer);
+      }
+      gl.deleteVertexArray(mesh.vao);
+    }
   }
 }

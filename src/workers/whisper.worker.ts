@@ -3,7 +3,13 @@ import {
   pipeline,
   type AutomaticSpeechRecognitionPipeline,
 } from '@huggingface/transformers';
-import type { InferenceDevice, WhisperModelVariant } from '../services/speech/types';
+import { TARGET_SAMPLE_RATE } from '../services/speech/audioCapture';
+import type {
+  InferenceDevice,
+  WhisperModelVariant,
+  WhisperWorkerRequest,
+  WhisperWorkerResponse,
+} from '../services/speech/types';
 
 // Static web deployment: always fetch ONNX models from Hugging Face Hub and cache via Cache API
 env.allowLocalModels = false;
@@ -13,27 +19,6 @@ const MODEL_IDS: Record<WhisperModelVariant, string> = {
   base: 'onnx-community/whisper-base',
   small: 'onnx-community/whisper-small',
 };
-
-type WorkerRequest =
-  | { type: 'load'; model: WhisperModelVariant }
-  | {
-      type: 'transcribe';
-      audio: Float32Array;
-      language: string;
-      initialPrompt?: string;
-    };
-
-type WorkerResponse =
-  | { type: 'progress'; progress: number }
-  | { type: 'ready'; device: InferenceDevice; model: WhisperModelVariant }
-  | { type: 'result'; text: string; durationMs: number; audioSeconds: number }
-  | {
-      type: 'debug';
-      level: 'info' | 'warn' | 'error';
-      message: string;
-      details?: Record<string, unknown>;
-    }
-  | { type: 'error'; message: string };
 
 interface ProgressInfo {
   status?: string;
@@ -61,7 +46,7 @@ async function detectPreferredDevice(): Promise<InferenceDevice> {
   }
 }
 
-function post(message: WorkerResponse): void {
+function post(message: WhisperWorkerResponse): void {
   self.postMessage(message);
 }
 
@@ -138,7 +123,7 @@ async function ensureLoaded(model: WhisperModelVariant): Promise<void> {
   }
 }
 
-async function processRequest(payload: WorkerRequest): Promise<void> {
+async function processRequest(payload: WhisperWorkerRequest): Promise<void> {
   if (payload.type === 'load') {
     await ensureLoaded(payload.model);
     return;
@@ -152,7 +137,7 @@ async function processRequest(payload: WorkerRequest): Promise<void> {
       throw new Error('Whisper pipeline non initialisé.');
     }
 
-    const audioSeconds = Number((payload.audio.length / 16000).toFixed(2));
+    const audioSeconds = Number((payload.audio.length / TARGET_SAMPLE_RATE).toFixed(2));
     const startedAt = performance.now();
 
     post({
@@ -192,7 +177,7 @@ async function processRequest(payload: WorkerRequest): Promise<void> {
   }
 }
 
-self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
+self.addEventListener('message', (event: MessageEvent<WhisperWorkerRequest>) => {
   const payload = event.data;
 
   jobQueue = jobQueue

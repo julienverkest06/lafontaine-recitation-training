@@ -1,21 +1,9 @@
 import type { CharMatchStatus } from '../types/poetry';
 
-const PUNCTUATION_WITH_SPACE = [' :', ' ;', ' !', ' ?'];
-const SIMPLE_PUNCTUATION = /[.,«»""''()\-—:;!?…]/;
+const SIMPLE_PUNCTUATION = /[.,«»"“”'‘’()\-—:;!?…]/;
 
-function isPunctuationWithSpace(str: string, index: number): boolean {
-  if (index === 0) return false;
-
-  for (const punct of PUNCTUATION_WITH_SPACE) {
-    if (str.slice(index - 1, index + punct.length - 1) === punct) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function isSimplePunctuation(char: string): boolean {
-  return SIMPLE_PUNCTUATION.test(char);
+function isIgnoredChar(char: string): boolean {
+  return SIMPLE_PUNCTUATION.test(char) || /\s/.test(char);
 }
 
 function stripAccents(str: string): string {
@@ -36,10 +24,7 @@ export function normalizeText(text: string): string {
 
   let result = '';
   for (let i = 0; i < normalized.length; i++) {
-    if (isPunctuationWithSpace(normalized, i)) {
-      continue;
-    }
-    if (isSimplePunctuation(normalized[i])) {
+    if (SIMPLE_PUNCTUATION.test(normalized[i])) {
       continue;
     }
     result += normalized[i];
@@ -48,17 +33,14 @@ export function normalizeText(text: string): string {
   return result.replace(/\s+/g, ' ').trim();
 }
 
+export function tokenizeNormalized(normalized: string): string[] {
+  return normalized.split(/\s+/).filter(Boolean);
+}
+
 export function validateLine(recited: string, original: string): boolean {
   const normalizedOriginal = normalizeText(original);
   if (!normalizedOriginal) return false;
   return normalizeText(recited) === normalizedOriginal;
-}
-
-export function validateRecitation(recited: string[], original: string[]): boolean[] {
-  return recited.map((line, index) => {
-    if (index >= original.length) return false;
-    return validateLine(line, original[index]);
-  });
 }
 
 function extractComparableLetters(text: string): string {
@@ -68,17 +50,32 @@ function extractComparableLetters(text: string): string {
 export function compareCharacters(typed: string, original: string): CharMatchStatus[] {
   const typedLetters = extractComparableLetters(typed);
   const results: CharMatchStatus[] = [];
+
+  let firstComparableIndex = -1;
+  let lastComparableIndex = -1;
+  for (let i = 0; i < original.length; i++) {
+    if (!isIgnoredChar(original[i])) {
+      if (firstComparableIndex === -1) firstComparableIndex = i;
+      lastComparableIndex = i;
+    }
+  }
+
   let typedIndex = 0;
+  let reachedAllComparableLetters = false;
 
   for (let i = 0; i < original.length; i++) {
     const originalChar = original[i];
 
-    if (
-      isPunctuationWithSpace(original, i) ||
-      isSimplePunctuation(originalChar) ||
-      /\s/.test(originalChar)
-    ) {
-      results.push(typedIndex > 0 && typedIndex <= typedLetters.length ? 'correct' : 'pending');
+    if (isIgnoredChar(originalChar)) {
+      if (typedLetters.length === 0) {
+        results.push('pending');
+      } else if (firstComparableIndex !== -1 && i < firstComparableIndex) {
+        results.push('correct');
+      } else if (lastComparableIndex !== -1 && i > lastComparableIndex) {
+        results.push(reachedAllComparableLetters ? 'correct' : 'pending');
+      } else {
+        results.push(typedIndex > 0 && typedIndex < typedLetters.length ? 'correct' : 'pending');
+      }
       continue;
     }
 
@@ -89,17 +86,17 @@ export function compareCharacters(typed: string, original: string): CharMatchSta
       continue;
     }
 
-    const slice = typedLetters.slice(typedIndex, typedIndex + expectedSequence.length);
-    if (slice === expectedSequence) {
+    const typedSlice = typedLetters.slice(typedIndex, typedIndex + expectedSequence.length);
+    if (typedSlice === expectedSequence) {
       results.push('correct');
-      typedIndex += expectedSequence.length;
-    } else if (expectedSequence.length > 1 && expectedSequence.startsWith(slice)) {
-      // Partial ligature match (e.g. user typed 'o' on the way to 'oe' for 'œ')
-      results.push('correct');
-      typedIndex += slice.length;
     } else {
       results.push('incorrect');
-      typedIndex += Math.min(expectedSequence.length, typedLetters.length - typedIndex);
+    }
+
+    typedIndex += Math.min(expectedSequence.length, typedLetters.length - typedIndex);
+
+    if (i === lastComparableIndex && typedSlice.length === expectedSequence.length) {
+      reachedAllComparableLetters = true;
     }
   }
 

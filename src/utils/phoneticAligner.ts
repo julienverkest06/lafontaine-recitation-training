@@ -1,7 +1,7 @@
 import type { Difficulty, WordMatchStatus } from '../types/poetry';
 import { applyContextualLexicon } from '../data/lafontaineLexicon';
 import { cleanSpokenTranscript } from './speechCleaner';
-import { normalizeText } from './validation';
+import { normalizeText, tokenizeNormalized } from './validation';
 
 export interface VoiceAlignmentResult {
   bestCleanedText: string;
@@ -11,13 +11,6 @@ export interface VoiceAlignmentResult {
   restartDetected: boolean;
   resetFableRequested: boolean;
   removedFillers: string[];
-}
-
-function tokenizeWords(normalized: string): string[] {
-  return normalized
-    .replace(/'/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean);
 }
 
 function pendingStatuses(length: number): WordMatchStatus[] {
@@ -163,7 +156,7 @@ function alignSingleVerse(
   difficulty: Difficulty
 ): SingleVerseAlignment {
   const targetNormalized = normalizeText(targetLine);
-  const targetWords = tokenizeWords(targetNormalized);
+  const targetWords = tokenizeNormalized(targetNormalized);
 
   if (targetWords.length === 0) {
     return { matched: false, consumedSpokenCount: 0, wordStatuses: [], matchedRatio: 0 };
@@ -237,7 +230,7 @@ function evaluateSingleAlternative(
   const cleaned = cleanSpokenTranscript(rawAlternative, upcomingWindow || currentTarget);
 
   if (!cleaned.cleanedText) {
-    const targetWords = tokenizeWords(normalizeText(currentTarget));
+    const targetWords = tokenizeNormalized(normalizeText(currentTarget));
     return {
       bestCleanedText: '',
       matchedVersesCount: 0,
@@ -260,10 +253,10 @@ function evaluateSingleAlternative(
     const targetLine = poemLines[cursor];
     const targetNormalized = normalizeText(targetLine);
     const lexiconAdjusted = applyContextualLexicon(workingText, targetNormalized);
-    const spokenWords = tokenizeWords(lexiconAdjusted);
+    const spokenWords = tokenizeNormalized(lexiconAdjusted);
 
     if (spokenWords.length === 0) {
-      const targetWords = tokenizeWords(targetNormalized);
+      const targetWords = tokenizeNormalized(targetNormalized);
       currentLineWordStatuses = pendingStatuses(targetWords.length);
       break;
     }
@@ -279,7 +272,7 @@ function evaluateSingleAlternative(
       if (remainingWords.length === 0) {
         const nextTarget = poemLines[cursor] ?? '';
         currentLineWordStatuses = pendingStatuses(
-          tokenizeWords(normalizeText(nextTarget)).length
+          tokenizeNormalized(normalizeText(nextTarget)).length
         );
         break;
       }

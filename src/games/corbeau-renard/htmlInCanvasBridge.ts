@@ -1,4 +1,9 @@
-import { getScoreMultiplier, getTempoProfile, type CorbeauRenardState } from './engine';
+import {
+  getScoreMultiplier,
+  getTempoProfile,
+  getVanityPercent,
+  type CorbeauRenardState,
+} from './engine';
 
 export type HtmlInCanvasMode =
   | 'native-html-in-canvas'
@@ -162,7 +167,7 @@ export function uploadHudCompatTexture(
 ): void {
   const tempo = getTempoProfile(state.vanity, state.caughtCount);
   const multiplier = getScoreMultiplier(state.combo, state.flatterBoostTimer);
-  const vanityPct = Math.min(100, Math.round((state.vanity / 150) * 100));
+  const vanityPct = getVanityPercent(state.vanity, state.caughtCount);
   const signature = `${state.score}|${state.bestScore}|${state.lives}|${state.combo}|${multiplier}|${tempo.level}|${vanityPct}|${state.lastScorePopup?.text ?? ''}`;
 
   if (signature === slot.lastSignature) return;
@@ -173,7 +178,7 @@ export function uploadHudCompatTexture(
   const { width, height } = slot.fallbackCanvas;
   ctx.clearRect(0, 0, width, height);
 
-  // Vintage parchment ink-bordered card
+  // Vintage parchment ink-bordered card (mirrors #hic-hud-card)
   drawRoundedRect(ctx, 8, 8, width - 16, height - 16, 18);
   ctx.fillStyle = 'rgba(250, 241, 217, 0.94)';
   ctx.fill();
@@ -181,19 +186,13 @@ export function uploadHudCompatTexture(
   ctx.strokeStyle = '#1b1613';
   ctx.stroke();
 
-  // Inner ornamental hairline
-  drawRoundedRect(ctx, 16, 16, width - 32, height - 32, 12);
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(138, 108, 66, 0.45)';
-  ctx.stroke();
-
   // Score & Multiplier
   ctx.fillStyle = '#5a432a';
-  ctx.font = '600 18px Georgia, serif';
+  ctx.font = '600 18px Lora, Georgia, serif';
   ctx.fillText('SCORE', 30, 46);
 
   ctx.fillStyle = '#1a1410';
-  ctx.font = '700 40px Georgia, serif';
+  ctx.font = '700 40px Lora, Georgia, serif';
   ctx.fillText(String(state.score), 30, 88);
 
   // Multiplier badge
@@ -205,14 +204,15 @@ export function uploadHudCompatTexture(
   ctx.strokeStyle = '#1b1613';
   ctx.stroke();
   ctx.fillStyle = '#fff9e8';
-  ctx.font = '700 22px Georgia, serif';
+  ctx.font = '700 22px Lora, Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText(badgeText, 208, 73);
   ctx.textAlign = 'left';
 
-  // Lives (golden cheese icons on right)
+  // Lives (golden cheese icons filled left-to-right, matching #hic-hud-card)
+  const firstLifeX = width - 44 - (state.maxLives - 1) * 40;
   for (let i = 0; i < state.maxLives; i++) {
-    const cx = width - 44 - i * 40;
+    const cx = firstLifeX + i * 40;
     const cy = 58;
     ctx.beginPath();
     ctx.arc(cx, cy, 13, 0, Math.PI * 2);
@@ -225,7 +225,7 @@ export function uploadHudCompatTexture(
 
   // Vanity gauge ("Vanité du Corbeau")
   ctx.fillStyle = '#473624';
-  ctx.font = '600 17px Georgia, serif';
+  ctx.font = '600 17px Lora, Georgia, serif';
   ctx.fillText(`Vanité · Niv.${tempo.level} (${tempo.title})`, 30, 124);
 
   const barX = 30;
@@ -251,7 +251,7 @@ export function uploadHudCompatTexture(
   }
 
   // Bottom status line: record or score popup
-  ctx.font = 'italic 600 17px Georgia, serif';
+  ctx.font = 'italic 600 17px Lora, Georgia, serif';
   if (state.lastScorePopup) {
     ctx.fillStyle = '#a62e1c';
     ctx.fillText(state.lastScorePopup.text, 30, 181);
@@ -293,7 +293,7 @@ export function uploadBubbleCompatTexture(
 
   if (bubble) {
     drawRoundedRect(ctx, 10, 10, width - 20, height - 20, 20);
-    ctx.fillStyle = bubble.speaker === 'fox' ? 'rgba(255, 249, 232, 0.96)' : 'rgba(28, 25, 32, 0.93)';
+    ctx.fillStyle = bubble.speaker === 'fox' ? 'rgba(255, 249, 232, 0.96)' : 'rgba(28, 25, 32, 0.94)';
     ctx.fill();
     ctx.lineWidth = 4.5;
     ctx.strokeStyle = bubble.speaker === 'fox' ? '#a62e1c' : '#f5c542';
@@ -301,12 +301,12 @@ export function uploadBubbleCompatTexture(
 
     ctx.textAlign = 'center';
     ctx.fillStyle = bubble.speaker === 'fox' ? '#1c1510' : '#fdf4d7';
-    ctx.font = 'italic 700 24px Georgia, serif';
+    ctx.font = 'italic 700 24px Lora, Georgia, serif';
     ctx.fillText(bubble.text, width / 2, bubble.subtext ? 58 : 74, width - 56);
 
     if (bubble.subtext) {
       ctx.fillStyle = bubble.speaker === 'fox' ? '#9e321e' : '#f5c542';
-      ctx.font = '600 17px Inter, sans-serif';
+      ctx.font = '600 17px Lora, Georgia, serif';
       ctx.fillText(bubble.subtext, width / 2, 92, width - 56);
     }
     ctx.textAlign = 'left';

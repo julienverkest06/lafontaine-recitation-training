@@ -61,6 +61,7 @@ describe('VoiceRecitation', () => {
   const originalWebkit = window.webkitSpeechRecognition;
 
   beforeEach(() => {
+    window.localStorage.clear();
     MockSpeechRecognition.latestInstance = null;
     (window as unknown as { SpeechRecognition: unknown }).SpeechRecognition =
       MockSpeechRecognition;
@@ -69,13 +70,15 @@ describe('VoiceRecitation', () => {
   });
 
   afterEach(() => {
+    window.localStorage.clear();
     window.SpeechRecognition = originalSpeechRecognition;
     window.webkitSpeechRecognition = originalWebkit;
   });
 
   it('affiche immédiatement le texte dicté en direct et cumule les pauses au sein d’un vers', () => {
-    const poem = fables.find((f) => f.Slug === 'le-corbeau-et-le-renard')!;
+    const poem = fables.find((f) => f.slug === 'le-corbeau-et-le-renard')!;
     const onValidation = vi.fn();
+    const onTextChange = vi.fn();
 
     render(
       <VoiceRecitation
@@ -83,7 +86,7 @@ describe('VoiceRecitation', () => {
         difficulty="easy"
         onDifficultyChange={vi.fn()}
         onValidation={onValidation}
-        onTextChange={vi.fn()}
+        onTextChange={onTextChange}
         onFocusChange={vi.fn()}
         onModeSwitch={vi.fn()}
       />
@@ -114,11 +117,12 @@ describe('VoiceRecitation', () => {
     });
 
     expect(onValidation).toHaveBeenCalledWith([true]);
+    expect(onTextChange).toHaveBeenLastCalledWith('', 1);
     expect(screen.getByText(`✓ ${poem.content[0]}`)).toBeInTheDocument();
   });
 
   it("conserve et affiche clairement l'erreur réseau même quand l'événement end suit immédiatement", () => {
-    const poem = fables.find((f) => f.Slug === 'la-cigale-et-la-fourmi')!;
+    const poem = fables.find((f) => f.slug === 'la-cigale-et-la-fourmi')!;
 
     render(
       <VoiceRecitation
@@ -145,8 +149,8 @@ describe('VoiceRecitation', () => {
     );
   });
 
-  it('ouvre le mode Debug Vocal et valide un vers via le simulateur de dictée avec hésitation', () => {
-    const poem = fables.find((f) => f.Slug === 'le-corbeau-et-le-renard')!;
+  it('ouvre la console de diagnostic vocal et valide un vers via le simulateur de dictée avec hésitation', () => {
+    const poem = fables.find((f) => f.slug === 'le-corbeau-et-le-renard')!;
     const onValidation = vi.fn();
 
     render(
@@ -161,8 +165,8 @@ describe('VoiceRecitation', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Debug/i }));
-    expect(screen.getByText('Mode Debug Vocal')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Diagnostic/i }));
+    expect(screen.getByText('Console de diagnostic vocal')).toBeInTheDocument();
 
     // Injecte un scénario hésitation + reprise via le simulateur
     fireEvent.click(screen.getByRole('button', { name: /Simuler hésitation \+ reprise/i }));

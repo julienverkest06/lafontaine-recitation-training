@@ -4,23 +4,19 @@ export type ReaderFontSize = 'sm' | 'md' | 'lg';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export type CharMatchStatus = 'correct' | 'incorrect' | 'pending';
 export type WordMatchStatus = 'matched' | 'pending' | 'missed';
+export type RecitationMode = 'text' | 'voice';
 
 export interface Poem {
   id: number;
+  slug: string;
   title: string;
   author: string;
   content: string[];
   enrichedContent?: string[];
   year?: string;
-  status: string;
   livre: number;
-  cover: string | null;
-  sort: number;
-  prev: number | null;
-  next: number | null;
-  Slug: string;
-  learnt: boolean;
   number: number;
+  sort: number;
 }
 
 export interface PoemDisplayProps {
@@ -32,13 +28,6 @@ export interface PoemDisplayProps {
   spokenWordStatuses?: WordMatchStatus[] | null;
 }
 
-export interface PoemListProps {
-  poems: Poem[];
-  onSelectPoem: (poem: Poem) => void;
-  selectedPoemId: string | null;
-  completedPoemIds?: Set<string>;
-}
-
 export interface RecitationProps {
   poem: Poem | null;
   difficulty: Difficulty;
@@ -48,17 +37,13 @@ export interface RecitationProps {
   onWordStatusesChange?: (statuses: WordMatchStatus[] | null, lineIndex: number) => void;
   onFocusChange?: (isFocused: boolean) => void;
   onResetProgress?: () => void;
-}
-
-export interface ValidationResult {
-  correctLines: number;
-  totalLines: number;
-  validatedLines: boolean[];
+  initialValidatedLines?: boolean[];
 }
 
 export interface RecitedVerse {
   poemTitle: string;
   lines: string[];
+  lineIndices?: number[];
 }
 
 export type RecitedVersesMap = Record<string, RecitedVerse>;

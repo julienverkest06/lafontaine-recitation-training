@@ -1,21 +1,17 @@
 import { useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Palette,
-  PenLine,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Palette } from 'lucide-react';
 import {
   ILLUSTRATOR_CENTURIES,
   illustrators,
   type Illustrator,
   type IllustratorCentury,
 } from '../../data/illustrators';
-import { findFableBySlug, toRomanNumeral } from '../../data/fablesQueries';
+import { findFableBySlug } from '../../data/fablesQueries';
 import type { Poem } from '../../types/poetry';
 import { cn } from '../../lib/utils';
 import Card from '../ui/Card';
+import { PrevNextNav } from '../ui/PrevNextNav';
+import { RelatedFablesSection } from '../ui/RelatedFablesSection';
 
 interface IllustratorsPageProps {
   selectedSlug: string | null;
@@ -85,8 +81,9 @@ export function IllustratorsPage({
             <button
               type="button"
               onClick={() => setSelectedCentury(null)}
+              aria-pressed={selectedCentury === null}
               className={cn(
-                'px-3 py-1 text-xs font-medium rounded-full transition-colors',
+                'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
                 selectedCentury === null
                   ? 'bg-indigo-600 text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -99,8 +96,9 @@ export function IllustratorsPage({
                 type="button"
                 key={century}
                 onClick={() => setSelectedCentury(century)}
+                aria-pressed={selectedCentury === century}
                 className={cn(
-                  'px-3 py-1 text-xs font-medium rounded-full transition-colors',
+                  'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
                   selectedCentury === century
                     ? 'bg-indigo-600 text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -142,7 +140,10 @@ export function IllustratorsPage({
 
                 <span className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 group-hover:text-indigo-800 shrink-0">
                   Découvrir
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </span>
               </button>
             </li>
@@ -235,87 +236,34 @@ function IllustratorDetailView({
           </div>
         </article>
 
-        {relatedFables.length > 0 && (
-          <div className="mt-8 pt-6 border-t border-gray-100">
-            <h3 className="font-serif text-lg font-semibold text-gray-900 mb-3">
-              Fables emblématiques illustrées par {illustrator.name}
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {relatedFables.map((poem) => (
-                <div
-                  key={poem.id}
-                  className="p-3.5 rounded-lg bg-gray-50/80 border border-gray-200/80 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <div className="font-serif font-medium text-gray-900 truncate">
-                      {poem.title}
-                    </div>
-                    <div className="text-xs text-gray-600 tabular-nums mt-0.5">
-                      Livre {toRomanNumeral(poem.livre)} · {poem.content.length} vers
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onReadPoem(poem)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-white hover:bg-indigo-50 border border-gray-200 hover:border-indigo-300 rounded-lg transition-colors"
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
-                      Lire
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onStartRecitation(poem)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
-                    >
-                      <PenLine className="w-3.5 h-3.5" aria-hidden="true" />
-                      Réciter
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        <RelatedFablesSection
+          heading={`Fables emblématiques illustrées par ${illustrator.name}`}
+          fables={relatedFables}
+          onReadPoem={onReadPoem}
+          onStartRecitation={onStartRecitation}
+        />
 
-        <nav
-          aria-label="Navigation entre les illustrateurs"
-          className="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
-        >
-          {prevIllustrator ? (
-            <button
-              type="button"
-              onClick={() => onSelectIllustrator(prevIllustrator.slug)}
-              className="flex items-center gap-2 px-4 py-2.5 text-left rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4 text-indigo-600 shrink-0" aria-hidden="true" />
-              <div className="min-w-0">
-                <div className="text-xs text-gray-500">Illustrateur précédent</div>
-                <div className="text-sm font-serif font-medium text-gray-800 truncate">
-                  {prevIllustrator.name}
-                </div>
-              </div>
-            </button>
-          ) : (
-            <span />
-          )}
-
-          {nextIllustrator && (
-            <button
-              type="button"
-              onClick={() => onSelectIllustrator(nextIllustrator.slug)}
-              className="flex items-center justify-end gap-2 px-4 py-2.5 text-right rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition-colors"
-            >
-              <div className="min-w-0">
-                <div className="text-xs text-gray-500">Illustrateur suivant</div>
-                <div className="text-sm font-serif font-medium text-gray-800 truncate">
-                  {nextIllustrator.name}
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-indigo-600 shrink-0" aria-hidden="true" />
-            </button>
-          )}
-        </nav>
+        <PrevNextNav
+          ariaLabel="Navigation entre les illustrateurs"
+          prev={
+            prevIllustrator
+              ? {
+                  label: 'Illustrateur précédent',
+                  title: prevIllustrator.name,
+                  onClick: () => onSelectIllustrator(prevIllustrator.slug),
+                }
+              : null
+          }
+          next={
+            nextIllustrator
+              ? {
+                  label: 'Illustrateur suivant',
+                  title: nextIllustrator.name,
+                  onClick: () => onSelectIllustrator(nextIllustrator.slug),
+                }
+              : null
+          }
+        />
       </Card>
     </div>
   );

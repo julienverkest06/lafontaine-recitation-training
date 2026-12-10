@@ -1,6 +1,6 @@
 import { Quote } from 'lucide-react';
 import { VERSES_PER_SECTION } from '../constants/recitation';
-import { toRomanNumeral } from '../data/fablesQueries';
+import { formatFableReference } from '../data/fablesQueries';
 import type { Difficulty, PoemDisplayProps, WordMatchStatus } from '../types/poetry';
 import { compareCharacters } from '../utils/validation';
 import { cn } from '../lib/utils';
@@ -148,13 +148,13 @@ export function PoemDisplay({
   const currentVerses = poem.content.slice(start, start + VERSES_PER_SECTION);
 
   return (
-    <Card className="w-full">
+    <Card className="w-full border border-indigo-100/80">
       <div className="flex items-center gap-3 mb-6">
         <Quote className="w-8 h-8 text-indigo-600 shrink-0" aria-hidden="true" />
         <div>
           <h2 className="text-3xl font-serif font-semibold text-gray-900">{poem.title}</h2>
           <p className="text-base text-gray-600">
-            Livre {toRomanNumeral(poem.livre)}, fable {poem.number}
+            {formatFableReference(poem)}
             {poem.year ? ` (${poem.year})` : ''}
           </p>
         </div>

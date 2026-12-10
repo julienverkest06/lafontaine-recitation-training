@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { BookOpen, CheckCircle2, PenLine, Search } from 'lucide-react';
 import type { Poem, ReaderFontSize, ReaderPreferences } from '../../types/poetry';
 import {
+  formatFableNumber,
   getAvailableBooks,
   groupFablesByBook,
   searchFables,
   toRomanNumeral,
 } from '../../data/fablesQueries';
-import { cn } from '../../lib/utils';
+import { BookFilterBar } from '../ui/BookFilterBar';
 import Card from '../ui/Card';
 import { EnrichedVerses } from './EnrichedVerses';
 import { ReaderControls } from './ReaderControls';
@@ -15,17 +16,22 @@ import { ReaderControls } from './ReaderControls';
 interface FableAnthologyProps {
   poems: Poem[];
   preferences: ReaderPreferences;
-  completedPoemIds: Set<string>;
+  completedPoemIds: Set<number>;
   onPreferencesChange: (next: ReaderPreferences) => void;
   onOpenSinglePoem: (poem: Poem) => void;
   onStartRecitation: (poem: Poem) => void;
 }
 
 const FONT_SIZE_CLASSES: Record<ReaderFontSize, string> = {
-  sm: 'text-base leading-relaxed',
-  md: 'text-lg leading-relaxed',
-  lg: 'text-xl leading-loose',
+  sm: 'text-lg leading-relaxed',
+  md: 'text-xl leading-relaxed',
+  lg: 'text-2xl leading-loose',
 };
+
+function formatAnthologyFableNumber(number: number): string {
+  const formatted = formatFableNumber(number);
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
 
 export function FableAnthology({
   poems,
@@ -55,8 +61,9 @@ export function FableAnthology({
               <h2 className="text-2xl font-serif font-semibold text-gray-900">
                 Recueil intégral des fables
               </h2>
-              <p className="text-sm text-gray-600">
-                {filtered.length} fable{filtered.length > 1 ? 's' : ''} · {totalVerses} vers à lire et mémoriser
+              <p className="text-sm text-gray-600 tabular-nums">
+                {filtered.length} fable{filtered.length > 1 ? 's' : ''} · {totalVerses} vers à lire
+                et mémoriser
               </p>
             </div>
             <ReaderControls
@@ -82,35 +89,11 @@ export function FableAnthology({
             </div>
           </div>
 
-          <fieldset className="flex flex-wrap gap-1.5 border-0 p-0 m-0" aria-label="Filtrer par Livre">
-            <button
-              type="button"
-              onClick={() => setSelectedBook(null)}
-              className={cn(
-                'px-3 py-1 text-xs font-medium rounded-full transition-colors',
-                selectedBook === null
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              )}
-            >
-              Tous les livres
-            </button>
-            {books.map((book) => (
-              <button
-                type="button"
-                key={book}
-                onClick={() => setSelectedBook(book)}
-                className={cn(
-                  'px-3 py-1 text-xs font-medium rounded-full transition-colors',
-                  selectedBook === book
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                )}
-              >
-                Livre {toRomanNumeral(book)}
-              </button>
-            ))}
-          </fieldset>
+          <BookFilterBar
+            books={books}
+            selectedBook={selectedBook}
+            onSelectBook={setSelectedBook}
+          />
         </div>
       </Card>
 
@@ -127,17 +110,17 @@ export function FableAnthology({
               <h3 className="text-xl font-serif font-semibold text-gray-900">
                 Livre {toRomanNumeral(group.livre)}
               </h3>
-              <span className="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full font-medium">
+              <span className="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full font-medium tabular-nums">
                 {group.poems.length} fable{group.poems.length > 1 ? 's' : ''}
               </span>
             </div>
 
             <div className="space-y-4">
               {group.poems.map((poem) => {
-                const isCompleted = completedPoemIds.has(String(poem.id));
+                const isCompleted = completedPoemIds.has(poem.id);
 
                 return (
-                  <Card key={poem.id} className="w-full border border-gray-100">
+                  <Card key={poem.id} className="w-full border border-indigo-100/80">
                     <div className="flex flex-wrap items-start justify-between gap-3 pb-4 mb-4 border-b border-gray-100">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -147,12 +130,12 @@ export function FableAnthology({
                           {isCompleted && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded-full">
                               <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                              Récitée
+                              Maîtrisée
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-gray-500 mt-0.5">
-                          Fable {poem.number}
+                        <p className="text-sm text-gray-500 mt-0.5 tabular-nums">
+                          {formatAnthologyFableNumber(poem.number)}
                           {poem.year ? ` (${poem.year})` : ''} · {poem.content.length} vers
                         </p>
                       </div>
@@ -161,7 +144,7 @@ export function FableAnthology({
                         <button
                           type="button"
                           onClick={() => onOpenSinglePoem(poem)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                         >
                           <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                           Lire seule
@@ -169,10 +152,10 @@ export function FableAnthology({
                         <button
                           type="button"
                           onClick={() => onStartRecitation(poem)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                         >
                           <PenLine className="w-3.5 h-3.5" aria-hidden="true" />
-                          S'entraîner
+                          Réciter
                         </button>
                       </div>
                     </div>

@@ -142,7 +142,7 @@ export function RecitationShell({
               <ToolbarButton
                 onClick={() => runOrConfirm('restart', onRestart)}
                 title="Recommencer"
-                icon={<RotateCcw className="w-4 h-4" />}
+                icon={<RotateCcw className="w-4 h-4" aria-hidden="true" />}
               />
             </Toolbar>
           </div>

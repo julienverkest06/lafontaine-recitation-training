@@ -27,14 +27,21 @@ test.describe('Rubrique Jeux — Le Corbeau et le Renard 3D', () => {
     await expect(page.getByRole('button', { name: /Mettre en pause/i })).toBeVisible();
 
     // Drive Maître Renard left/right and trigger flattery with ArrowUp
+    const vanityBar = page.getByLabel('Jauge de vanité du Corbeau');
+    const initialVanity = Number(await vanityBar.getAttribute('value'));
+
     await page.keyboard.down('ArrowRight');
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(250);
     await page.keyboard.up('ArrowRight');
     await page.keyboard.down('ArrowLeft');
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(250);
     await page.keyboard.up('ArrowLeft');
     await page.keyboard.press('ArrowUp');
-    await page.waitForTimeout(350);
+
+    // Assert actual game reaction: flattery boosts vanity and enters cooldown
+    await expect(page.getByRole('button', { name: /Flatter \(\ds\)/i })).toBeDisabled();
+    const updatedVanity = Number(await vanityBar.getAttribute('value'));
+    expect(updatedVanity).toBeGreaterThan(initialVanity);
 
     // Pause and verify pause overlay
     await page.getByRole('button', { name: /Mettre en pause/i }).click();

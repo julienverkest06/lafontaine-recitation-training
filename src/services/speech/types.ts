@@ -6,6 +6,8 @@ export type WhisperModelVariant = 'base' | 'small';
 
 export type InferenceDevice = 'webgpu' | 'wasm';
 
+export type DebugLogLevel = 'info' | 'warn' | 'error';
+
 export interface SpeechAudioState {
   micActive: boolean;
   soundDetected: boolean;
@@ -23,7 +25,7 @@ export interface VoiceTelemetry {
 }
 
 export interface EngineDebugLogEvent {
-  level: 'info' | 'warn' | 'error';
+  level: DebugLogLevel;
   source: 'engine' | 'audio' | 'vad' | 'whisper';
   message: string;
   details?: Record<string, unknown>;
@@ -38,9 +40,6 @@ export interface TranscriptEvent {
 
 export interface SpeechStartOptions {
   lang: string;
-  vocabularyHints?: string[];
-  contextVerses?: string[];
-  initialPrompt?: string;
   vadThreshold?: number;
 }
 
@@ -66,3 +65,23 @@ export interface SpeechEngine {
   stop(): void;
   dispose(): void;
 }
+
+export type WhisperWorkerRequest =
+  | { type: 'load'; model: WhisperModelVariant }
+  | {
+      type: 'transcribe';
+      audio: Float32Array;
+      language: string;
+    };
+
+export type WhisperWorkerResponse =
+  | { type: 'progress'; progress: number }
+  | { type: 'ready'; device: InferenceDevice; model: WhisperModelVariant }
+  | { type: 'result'; text: string; durationMs: number; audioSeconds: number }
+  | {
+      type: 'debug';
+      level: DebugLogLevel;
+      message: string;
+      details?: Record<string, unknown>;
+    }
+  | { type: 'error'; message: string };

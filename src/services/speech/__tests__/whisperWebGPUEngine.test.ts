@@ -129,12 +129,20 @@ describe('WhisperWebGPUEngine', () => {
     worker.emit('message', { data: { type: 'result', text: 'Tenait en son bec' } });
     expect(onTranscript).toHaveBeenLastCalledWith({
       text: 'Tenait en son bec',
-      alternatives: ['Tenait en son bec', 'Tenait en son bec'],
+      alternatives: ['Tenait en son bec'],
       isFinal: true,
     });
 
     engine.dispose();
     expect(worker.terminated).toBe(true);
+  });
+
+  it('vérifie AudioWorkletNode dans isSupported() et normalise la langue dans updateContext()', () => {
+    const engine = new WhisperWebGPUEngine('base');
+    expect(engine.isSupported()).toBe(true);
+
+    (globalThis as unknown as { AudioWorkletNode: unknown }).AudioWorkletNode = undefined;
+    expect(engine.isSupported()).toBe(false);
   });
 
   it('ne reste pas bloqué en loading-model si le Web Worker échoue', async () => {

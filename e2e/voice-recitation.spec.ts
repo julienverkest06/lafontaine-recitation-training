@@ -21,9 +21,9 @@ test.describe('Récitation vocale & Mode Debug (E2E)', () => {
       page.getByText('Maître Corbeau, sur un arbre perché,')
     ).toBeVisible();
 
-    // Bascule en entraînement sur cette fable
+    // Bascule en récitation sur cette fable
     await page
-      .getByRole('button', { name: /S'entraîner sur cette fable/i })
+      .getByRole('button', { name: /Réciter cette fable/i })
       .click();
 
     // Passe en mode vocal
@@ -32,9 +32,9 @@ test.describe('Récitation vocale & Mode Debug (E2E)', () => {
       page.getByRole('heading', { name: 'Récitation vocale' })
     ).toBeVisible();
 
-    // Ouvre le Mode Debug Vocal
-    await page.getByRole('button', { name: /^Debug$/i }).click();
-    await expect(page.getByText('Mode Debug Vocal')).toBeVisible();
+    // Ouvre la console de diagnostic vocal
+    await page.getByRole('button', { name: /^Diagnostic$/i }).click();
+    await expect(page.getByText('Console de diagnostic vocal')).toBeVisible();
     await expect(page.getByText(/Glossaire La Fontaine actif/i)).toBeVisible();
 
     // Simule une hésitation + auto-correction sur le vers 1
@@ -173,8 +173,8 @@ test.describe('Récitation vocale & Mode Debug (E2E)', () => {
     await page.goto('#/reciter/la-cigale-et-la-fourmi?debug=voice');
     await page.getByRole('button', { name: /Passer en mode vocal/i }).click();
 
-    // Le mode Debug doit être ouvert automatiquement grâce au paramètre URL
-    await expect(page.getByText('Mode Debug Vocal')).toBeVisible();
+    // La console de diagnostic doit être ouverte automatiquement grâce au paramètre URL
+    await expect(page.getByText('Console de diagnostic vocal')).toBeVisible();
 
     await page.getByRole('button', { name: /Commencer la dictée/i }).click();
 
@@ -198,7 +198,7 @@ test.describe('Récitation vocale & Mode Debug (E2E)', () => {
   }) => {
     await page.goto('#/reciter/la-cigale-et-la-fourmi?debug=voice');
     await page.getByRole('button', { name: /Passer en mode vocal/i }).click();
-    await expect(page.getByText('Mode Debug Vocal')).toBeVisible();
+    await expect(page.getByText('Console de diagnostic vocal')).toBeVisible();
 
     // Saisie manuelle dans le simulateur avec hésitation + forme orale
     const input = page.getByLabel('Texte de dictée simulé');
@@ -211,8 +211,8 @@ test.describe('Récitation vocale & Mode Debug (E2E)', () => {
     // Vérifie que le journal horodaté a bien enregistré l'alignement
     await expect(page.getByText(/\[aligner\]/i).first()).toBeVisible();
 
-    // Efface les logs
-    await page.getByTitle('Effacer les logs').click();
+    // Efface le journal
+    await page.getByTitle('Effacer le journal').click();
     await expect(
       page.getByText(/Aucun événement enregistré/i)
     ).toBeVisible();

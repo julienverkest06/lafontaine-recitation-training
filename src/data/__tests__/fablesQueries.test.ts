@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { blogPosts } from '../blogPosts';
 import { fables } from '../fables';
 import {
   findFableBySlug,
+  formatFableReference,
   getAdjacentFables,
   getAvailableBooks,
   groupFablesByBook,
@@ -9,24 +11,73 @@ import {
   sortFablesByBookOrder,
   toRomanNumeral,
 } from '../fablesQueries';
+import { GAMES_CATALOG } from '../games';
+import { illustrators } from '../illustrators';
 
 describe('fables dataset integrity', () => {
-  it('ne contient aucune ligne vide ni espace en début/fin de vers ou de titre', () => {
-    expect(fables.length).toBeGreaterThan(0);
+  it('ne contient aucune ligne vide ni espace en début/fin et synchronise content et enrichedContent', () => {
+    expect(fables.length).toBe(36);
+    const ids = new Set<number>();
+    const slugs = new Set<string>();
+
     for (const fable of fables) {
+      expect(ids.has(fable.id)).toBe(false);
+      expect(slugs.has(fable.slug)).toBe(false);
+      ids.add(fable.id);
+      slugs.add(fable.slug);
+
       expect(fable.title).toBe(fable.title.trim());
       expect(fable.content.length).toBeGreaterThan(0);
-      for (const line of fable.content) {
+      expect(fable.enrichedContent).toBeDefined();
+      expect(fable.enrichedContent?.length).toBe(fable.content.length);
+
+      for (let i = 0; i < fable.content.length; i++) {
+        const line = fable.content[i];
+        const enriched = fable.enrichedContent![i];
         expect(line.trim().length).toBeGreaterThan(0);
         expect(line).toBe(line.trim());
+        expect(enriched).toBe(enriched.trim());
+        expect(enriched.replace(/<[^>]+>/g, '')).toBe(line);
       }
-      if (fable.enrichedContent) {
-        expect(fable.enrichedContent.length).toBe(fable.content.length);
-        for (const line of fable.enrichedContent) {
-          expect(line.trim().length).toBeGreaterThan(0);
-          expect(line).toBe(line.trim());
-        }
+    }
+  });
+
+  it('respecte les années de publication et la numérotation canonique des recueils', () => {
+    for (const fable of fables) {
+      if (fable.livre <= 6) expect(fable.year).toBe('1668');
+      if (fable.livre === 7) expect(fable.year).toBe('1678');
+      if (fable.livre === 12) expect(fable.year).toBe('1694');
+    }
+
+    const lievre = findFableBySlug(fables, 'le-lievre-et-la-tortue');
+    expect(lievre?.livre).toBe(6);
+    expect(lievre?.number).toBe(10);
+
+    const heron = findFableBySlug(fables, 'le-heron');
+    const fille = findFableBySlug(fables, 'la-fille');
+    expect(heron?.number).toBe(4);
+    expect(fille?.number).toBe(5);
+
+    const ordered = sortFablesByBookOrder(fables);
+    expect(ordered.indexOf(heron!)).toBeLessThan(ordered.indexOf(fille!));
+  });
+
+  it('résout tous les slugs référencés par le blog, les illustrateurs et les jeux', () => {
+    for (const post of blogPosts) {
+      for (const slug of post.relatedFableSlugs) {
+        expect(findFableBySlug(fables, slug), `slug blog introuvable: ${slug}`).toBeDefined();
       }
+    }
+    for (const illustrator of illustrators) {
+      for (const slug of illustrator.notableFableSlugs) {
+        expect(
+          findFableBySlug(fables, slug),
+          `slug illustrateur introuvable: ${slug}`
+        ).toBeDefined();
+      }
+    }
+    for (const game of GAMES_CATALOG) {
+      expect(findFableBySlug(fables, game.fableSlug)).toBeDefined();
     }
   });
 });
@@ -54,16 +105,23 @@ describe('fablesQueries', () => {
 
   it('recherche dans les titres et dans le contenu des vers sans sensibilité aux accents', () => {
     const byTitle = searchFables(fables, 'chene');
-    expect(byTitle.some((f) => f.Slug === 'le-chene-et-le-roseau')).toBe(true);
+    expect(byTitle.some((f) => f.slug === 'le-chene-et-le-roseau')).toBe(true);
 
     const byVerse = searchFables(fables, 'fromage', { includeContent: true });
-    expect(byVerse.some((f) => f.Slug === 'le-corbeau-et-le-renard')).toBe(true);
+    expect(byVerse.some((f) => f.slug === 'le-corbeau-et-le-renard')).toBe(true);
   });
 
-  it('trouve une fable par slug et convertit en chiffres romains', () => {
+  it('trouve une fable par slug (y compris alias historique) et formate les références', () => {
     expect(findFableBySlug(fables, 'la-cigale-et-la-fourmi')?.title).toBe(
       'La Cigale et la Fourmi'
     );
+    expect(
+      findFableBySlug(fables, 'la-grenouille-qui-se-veut-faire-aussi-grosse-que-le-buf')?.slug
+    ).toBe('la-grenouille-qui-se-veut-faire-aussi-grosse-que-le-boeuf');
+
+    expect(formatFableReference({ livre: 1, number: 0 })).toBe('Livre I, Dédicace');
+    expect(formatFableReference({ livre: 6, number: 10 })).toBe('Livre VI, fable 10');
+
     expect(toRomanNumeral(1)).toBe('I');
     expect(toRomanNumeral(4)).toBe('IV');
     expect(toRomanNumeral(12)).toBe('XII');

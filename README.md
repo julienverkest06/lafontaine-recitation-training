@@ -1,18 +1,22 @@
-# Les Fables de La Fontaine — Lecture & Entraînement à la récitation
+# Les Fables de La Fontaine — Récitation, lecture, jeux et illustrateurs
 
-Application web interactive permettant de **lire l'intégralité des fables** de Jean de La Fontaine et de s'entraîner à les réciter, par écrit ou par dictée vocale.
+Application web interactive permettant de **réciter** (par écrit ou par dictée vocale), **lire intégralement** avec annotations du XVIIe siècle, **découvrir les grands illustrateurs**, consulter le **blog éditorial** et **jouer** autour des Fables de Jean de La Fontaine.
 
 ## Fonctionnalités
 
-- **Catalogue de 32 fables** (861 vers répartis sur les Livres I, III, IV, V, VI, VII et XII) avec recherche insensible aux accents (titres et vers) et filtres par Livre.
-- **Lecture intégrale (rubrique « Lire les fables » dans le menu de gauche)** :
-  - lecture continue d'une fable dans son intégralité ou parcours du **recueil complet** groupé par Livre ;
-  - confort de lecture personnalisable (numérotation des vers, taille de police) persisté en `localStorage` ;
-  - navigation Précédent / Suivant selon l'ordre du recueil et bascule directe **« S'entraîner sur cette fable »** ;
-  - URLs partageables compatibles GitHub Pages (`#/lire`, `#/lire/:slug`, `#/reciter/:slug`).
-- **Récitation écrite** : saisie vers par vers avec validation tolérante (casse, accents, ponctuation, ligatures `œ`/`oe`), retour visuel en temps réel et 3 niveaux de difficulté réels (*Facile* : texte visible ; *Moyen* : initiales des mots ; *Difficile* : récitation de mémoire).
-- **Récitation vocale (Bêta)** : dictée en français (`fr-FR`) via l'API Web Speech (`SpeechRecognition` / `webkitSpeechRecognition`).
-- **Suivi de progression local** : sauvegarde sécurisée dans `localStorage` du nombre de vers récités, de l'historique par fable et des fables maîtrisées.
+- **Catalogue de 36 fables** (964 vers répartis sur les Livres I, III, IV, V, VI, VII et XII) avec recherche plein texte insensible aux accents (titres et vers), tri (Recueil, Titre, Longueur) et filtres par Livre.
+- **Récitation écrite et vocale (`#/reciter`, `#/reciter/:slug`)** :
+  - saisie vers par vers avec validation tolérante (casse, accents, ponctuation droite et typographique, ligatures `œ`/`oe`, `æ`/`ae`), retour visuel en temps réel et reprise au dernier vers validé ;
+  - 3 niveaux de difficulté (*Facile* : texte visible ; *Moyen* : initiales des mots ; *Difficile* : récitation de mémoire) ;
+  - **dictée vocale (Bêta)** avec deux moteurs au choix : **Web Speech API** (navigateur, 0 Mo) ou **Whisper Local (IA)** (`@huggingface/transformers`, WebGPU/WASM 100 % navigateur et hors-ligne après mise en cache), couplés au filtrage des hésitations/reprises, à l'alignement phonétique La Fontaine et à une **console de diagnostic vocal** intégrée (`?debug=voice`).
+- **Lecture intégrale annotée (`#/lire`, `#/lire/:slug`)** :
+  - lecture continue d'une fable ou parcours du **recueil intégral** groupé par Livre ;
+  - définitions interactives du vocabulaire du XVIIe siècle (`[data-terme]`, accessibles à la souris, au toucher et au clavier) ;
+  - confort de lecture personnalisable (numérotation des vers, taille de police) persisté en `localStorage`, navigation Précédent / Suivant et bascule directe **« Réciter cette fable »**.
+- **Jeux des Fables (`#/jeux`, `#/jeux/:gameId`)** : mini-jeu 3D *Le Corbeau et le Renard* en rendu cel-shading WebGL2 + pont WICG HTML-in-Canvas (avec moteur de secours Canvas 2D), relié à la lecture et à la récitation de la fable.
+- **Illustrateurs (`#/illustrateurs`, `#/illustrateurs/:slug`)** : galerie filtrable par siècle des 6 grands illustrateurs historiques (Chauveau, Oudry, Grandville, Doré, Rabier, Chagall) et de leurs fables emblématiques.
+- **Blog & Carnets de lecture (`#/blog`, `#/blog/:slug`)** : 4 articles pédagogiques et littéraires filtrables par thématique.
+- **Suivi de progression local (`#/progression`)** : sauvegarde sécurisée dans `localStorage` des vers récités, de l'historique par fable, des fables maîtrisées et des records de jeux.
 
 ## Stack technique
 
@@ -22,9 +26,12 @@ Application web interactive permettant de **lire l'intégralité des fables** de
 | TypeScript | `5.9` | Typage statique strict |
 | Vite | `8.3` | Serveur de développement et bundling |
 | Tailwind CSS | `4.3` | Styling utilitaire (plugin `@tailwindcss/vite`) |
+| `@huggingface/transformers` | `4.3` | Inférence locale Whisper ONNX (WebGPU / WASM) |
+| Lucide React | `1.77` | Icônes SVG |
+| `clsx` / `tailwind-merge` | `2.1` / `3.0` | Composition de classes utilitaires (`cn`) |
 | Oxlint | `1.94` | Linting ultra-rapide (TypeScript, React, jsx-a11y, Unicorn) |
 | Vitest | `5.1` | Tests unitaires et composants (`jsdom` + Testing Library) |
-| Lucide React | `1.77` | Icônes SVG |
+| Playwright | `1.65` | Tests end-to-end navigateur |
 
 ## Démarrage rapide
 
@@ -42,13 +49,15 @@ npm install
 # Lancer le serveur de développement (http://localhost:3003/lafontaine-recitation-training/)
 npm run dev
 
-# Vérifier lint + typage + tests
+# Vérifier lint + typage + tests unitaires
 npm run check
 
 # Lancer les scripts individuellement
 npm run lint
 npm run typecheck
 npm run test
+npm run test:watch
+npm run test:e2e
 
 # Compiler pour la production
 npm run build
@@ -66,37 +75,51 @@ npm run preview
 │   └── deploy.yml                 # Checks + build + déploiement GitHub Pages
 ├── docs/                          # Documentation technique, audit et feuille de route
 │   ├── ARCHITECTURE.md            # Architecture, flux de données et modèle métier
-│   ├── AUDIT.md                   # Audit initial détaillé
+│   ├── AUDIT.md                   # Audit technique initial (historique)
 │   ├── MODERNIZATION.md           # Journal & stratégie de modernisation de la stack
-│   └── ROADMAP.md                 # Feuille de route & spec « Lecture intégrale »
+│   ├── ROADMAP.md                 # Feuille de route & évolutions
+│   └── WHISPER_WEBGPU.md          # Architecture vocale locale Whisper WebGPU / WASM
+├── e2e/                           # Tests end-to-end Playwright (jeux & récitation vocale)
 ├── public/                        # Ressources statiques (favicon book.svg)
 ├── src/
 │   ├── components/
-│   │   ├── reader/                # Mode Lecture intégrale (FableReader, FableAnthology, ReaderControls)
-│   │   ├── recitation-area/       # Zone de récitation (RecitationShell, modes texte & vocal, toolbar)
-│   │   ├── side-menu/             # Menu latéral (Récitez, Lire les fables, Vers récités)
-│   │   ├── ui/                    # Composants UI réutilisables (Card, ConfirmDialog, Tooltip, Textarea)
-│   │   ├── CountdownTimer.tsx     # Compte à rebours de première visite
+│   │   ├── games/                 # Hub Jeux & scène 3D CorbeauRenardGame
+│   │   ├── pages/                 # RecitationCatalogPage, IllustratorsPage, BlogPage, ProgressPage, RecitedVersesList
+│   │   ├── reader/                # Mode Lecture intégrale (FableReader, FableAnthology, EnrichedVerses, ReaderControls)
+│   │   ├── recitation-area/       # Zone de récitation (RecitationShell, modes texte & vocal, VoiceDebugPanel, toolbar)
+│   │   ├── ui/                    # Composants UI partagés (Card, ConfirmDialog, Tooltip, Textarea, BookFilterBar, PrevNextNav, RelatedFablesSection)
 │   │   ├── PoemDisplay.tsx        # Affichage des vers par section de 4 et niveaux de difficulté
-│   │   ├── PoemList.tsx           # Recherche, tri et liste des fables à réciter
 │   │   ├── Stats.tsx              # Compteur de vers récités
-│   │   └── Title.tsx              # En-tête animé accessible
+│   │   ├── Title.tsx              # En-tête éditorial Cormorant Garamond
+│   │   └── TopNav.tsx             # Barre de navigation horizontale sticky + menu mobile
 │   ├── constants/recitation.ts    # Constantes métier partagées (VERSES_PER_SECTION)
 │   ├── data/
-│   │   ├── fables.ts              # Dataset nettoyé des 32 fables (861 vers)
-│   │   └── fablesQueries.ts       # Tri par recueil, groupement par Livre, recherche plein texte
+│   │   ├── fables.ts              # Dataset nettoyé et synchronisé des 36 fables (964 vers)
+│   │   ├── fablesQueries.ts       # Tri par recueil, groupement par Livre, recherche plein texte, formatage
+│   │   ├── games.ts               # Catalogue des mini-jeux (GAMES_CATALOG)
+│   │   ├── illustrators.ts        # 6 grands illustrateurs historiques
+│   │   ├── blogPosts.ts           # 4 articles pédagogiques & littéraires
+│   │   └── lafontaineLexicon.ts   # Lexique XVIIe et extracteur de glossaire
+│   ├── games/corbeau-renard/      # Moteur 3D, géométrie, shaders WebGL2, pont HTML-in-Canvas, audio procédural
 │   ├── lib/utils.ts               # Utilitaire cn (clsx + tailwind-merge)
-│   ├── types/                     # Types TypeScript (Poem, ReaderPreferences, Web Speech API)
+│   ├── services/speech/           # Contrat SpeechEngine, WebSpeechEngine, WhisperWebGPUEngine, capture AudioWorklet/VAD
+│   ├── types/                     # Types TypeScript (Poem, GameDefinition, Web Speech / HTML-in-Canvas)
 │   ├── utils/
-│   │   ├── localStorage.ts        # Persistance locale sécurisée (progression + préférences lecture)
-│   │   └── validation.ts          # Normalisation et comparaison caractère par caractère
+│   │   ├── enrichedText.ts        # Parseur sûr des annotations [data-terme]
+│   │   ├── localStorage.ts        # Persistance locale validée (progression, préférences, records)
+│   │   ├── phoneticAligner.ts     # Alignement phonétique multi-vers français
+│   │   ├── speechCleaner.ts       # Filtrage des hésitations, reprises et faux départs
+│   │   ├── validation.ts          # Normalisation unifiée et comparaison caractère par caractère
+│   │   └── voiceDebugLogger.ts    # Diagnostics navigateur et journal horodaté vocal
+│   ├── workers/whisper.worker.ts  # Web Worker d'inférence Whisper ONNX
 │   ├── App.tsx                    # Composant racine, orchestration et routage hash
-│   ├── index.css                  # Tailwind v4 (@import "tailwindcss") et styles typographiques
+│   ├── index.css                  # Tailwind v4 (@import "tailwindcss") et tokens typographiques
 │   └── main.tsx                   # Point d'entrée React
 ├── .oxlintrc.json                 # Configuration Oxlint
 ├── index.html                     # Document HTML (polices Google Fonts)
+├── playwright.config.ts           # Configuration Playwright E2E
 ├── vite.config.ts                 # Configuration Vite + Tailwind v4
-└── vitest.config.ts               # Configuration Vitest + jsdom
+└── vitest.config.ts               # Configuration Vitest + jsdom (étend vite.config.ts)
 ```
 
 ## Déploiement
@@ -105,8 +128,10 @@ Le projet est vérifié (`npm run check`) puis déployé automatiquement sur Git
 
 ## Documentation
 
+- [**Produit (`PRODUCT.md`)**](./PRODUCT.md)
+- [**Design System (`DESIGN.md`)**](./DESIGN.md)
 - [**Architecture du projet**](./docs/ARCHITECTURE.md)
-- [**Audit technique initial**](./docs/AUDIT.md)
-- [**Modernisation de la stack**](./docs/MODERNIZATION.md)
-- [**Feuille de route & Lecture intégrale**](./docs/ROADMAP.md)
 - [**Whisper WebGPU Local (IA vocale navigateur)**](./docs/WHISPER_WEBGPU.md)
+- [**Feuille de route**](./docs/ROADMAP.md)
+- [**Modernisation de la stack**](./docs/MODERNIZATION.md)
+- [**Audit technique initial (historique)**](./docs/AUDIT.md)

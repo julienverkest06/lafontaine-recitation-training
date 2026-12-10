@@ -1,6 +1,6 @@
 import { PenLine } from 'lucide-react';
 import type { RecitedVersesMap } from '../../types/poetry';
-import { RecitedVersesList } from '../side-menu/RecitedVersesList';
+import { RecitedVersesList } from './RecitedVersesList';
 import Card from '../ui/Card';
 
 interface ProgressPageProps {
@@ -8,7 +8,7 @@ interface ProgressPageProps {
   completedCount: number;
   totalFablesCount: number;
   recitedVerses: RecitedVersesMap;
-  completedPoemIds: Set<string>;
+  completedPoemIds: Set<number>;
   onGoToRecitation: () => void;
 }
 
@@ -28,14 +28,13 @@ export function ProgressPage({
             Ma progression
           </h2>
           <p className="text-sm text-gray-600 mt-1 tabular-nums">
-            {completedCount} sur {totalFablesCount} fables maîtrisées · {versesCount} vers validés
-            au total
+            {completedCount} sur {totalFablesCount} fables maîtrisées · {versesCount} vers récités
           </p>
         </div>
         <button
           type="button"
           onClick={onGoToRecitation}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         >
           <PenLine className="w-4 h-4" aria-hidden="true" />
           Choisir une fable à réciter
@@ -45,7 +44,7 @@ export function ProgressPage({
       <RecitedVersesList
         versesCount={versesCount}
         recitedVerses={recitedVerses}
-        isPoemCompleted={(poemId: string) => completedPoemIds.has(poemId)}
+        isPoemCompleted={(poemId: number) => completedPoemIds.has(poemId)}
       />
     </Card>
   );

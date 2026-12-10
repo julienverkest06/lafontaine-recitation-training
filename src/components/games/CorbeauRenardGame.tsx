@@ -17,6 +17,7 @@ import {
   createInitialState,
   getScoreMultiplier,
   getTempoProfile,
+  getVanityPercent,
   startNewGame,
   stepGame,
   type CorbeauRenardState,
@@ -175,6 +176,7 @@ export function CorbeauRenardGame({
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
           target.isContentEditable)
       ) {
         return;
@@ -198,6 +200,9 @@ export function CorbeauRenardGame({
         return;
       }
       if (event.key === ' ' || event.key === 'Spacebar') {
+        if (target && (target.tagName === 'BUTTON' || target.tagName === 'A')) {
+          return;
+        }
         event.preventDefault();
         const status = stateRef.current.status;
         if (status === 'idle' || status === 'gameover') {
@@ -282,7 +287,7 @@ export function CorbeauRenardGame({
         else if (ev.type === 'phoenix') audio.playPhoenix();
         else if (ev.type === 'drop') audio.playDrop();
         else if (ev.type === 'flatter') audio.playFlatter();
-        else if (ev.type === 'miss' || ev.type === 'gameover') audio.playMiss();
+        else if (ev.type === 'miss') audio.playMiss();
       }
 
       if (stateRef.current.bestScore > reportedBest) {
@@ -328,7 +333,7 @@ export function CorbeauRenardGame({
     };
   }, []);
 
-  const vanityPercent = Math.min(100, Math.round((snapshot.vanity / 150) * 100));
+  const vanityPercent = getVanityPercent(snapshot.vanity, snapshot.caughtCount);
 
   return (
     <section
@@ -397,11 +402,19 @@ export function CorbeauRenardGame({
           <span className="text-xs uppercase tracking-wide text-[#6b543b] font-semibold">
             Score
           </span>
-          <span className="font-serif text-lg font-bold text-[#1f1610]" data-testid="game-score">
+          <span
+            className="font-serif text-lg font-bold text-[#1f1610] tabular-nums"
+            data-testid="game-score"
+          >
             {snapshot.score}
           </span>
           {snapshot.multiplier > 1 && (
-            <span className="px-1.5 py-0.5 rounded bg-[#b83721] text-white text-xs font-bold">
+            <span
+              className={cn(
+                'px-1.5 py-0.5 rounded text-white text-xs font-bold tabular-nums',
+                snapshot.multiplier >= 3 ? 'bg-[#b83721]' : 'bg-[#7ea827]'
+              )}
+            >
               ×{snapshot.multiplier}
             </span>
           )}
@@ -412,13 +425,16 @@ export function CorbeauRenardGame({
             <Trophy className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
             Record
           </span>
-          <span className="font-serif text-lg font-bold text-[#1f1610]" data-testid="game-best-score">
+          <span
+            className="font-serif text-lg font-bold text-[#1f1610] tabular-nums"
+            data-testid="game-best-score"
+          >
             {snapshot.bestScore}
           </span>
         </div>
 
         <div className="flex items-center gap-2 col-span-2 sm:col-span-1">
-          <span className="text-xs uppercase tracking-wide text-[#6b543b] font-semibold shrink-0">
+          <span className="text-xs uppercase tracking-wide text-[#6b543b] font-semibold shrink-0 tabular-nums">
             Vanité Niv.{snapshot.tempoLevel}
           </span>
           <progress
@@ -666,7 +682,7 @@ export function CorbeauRenardGame({
                 </h3>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 bg-[#f3e5c0] rounded-xl p-3 border border-amber-300">
+              <div className="grid grid-cols-3 gap-2 bg-[#f3e5c0] rounded-xl p-3 border border-amber-300 tabular-nums">
                 <div>
                   <div className="text-xs text-[#665038]">Score</div>
                   <div className="font-serif text-xl font-bold text-[#1f1610]">{snapshot.score}</div>
@@ -790,7 +806,9 @@ export function CorbeauRenardGame({
             <Info className="w-3.5 h-3.5" aria-hidden="true" />
             {renderMode === 'native-html-in-canvas'
               ? 'HTML-in-Canvas natif actif'
-              : 'WebGL2 · Pont HTML-in-Canvas'}
+              : renderMode === 'webgl2-compat'
+                ? 'WebGL2 · Pont HTML-in-Canvas'
+                : 'Mode secours Canvas 2D'}
           </button>
         </div>
       </div>
@@ -807,10 +825,14 @@ export function CorbeauRenardGame({
             <span className="font-semibold text-green-800">
               Votre navigateur exécute actuellement l’API HTML-in-Canvas native !
             </span>
-          ) : (
+          ) : renderMode === 'webgl2-compat' ? (
             <span>
               Sur les navigateurs sans le drapeau expérimental Chrome{' '}
               <code className="px-1 py-0.5 rounded bg-amber-100">chrome://flags/#canvas-draw-element</code>, un pont de compatibilité WebGL2 rasterise automatiquement ces textures 3D.
+            </span>
+          ) : (
+            <span className="font-semibold text-amber-900">
+              WebGL2 n’est pas disponible sur cet environnement : le jeu s’exécute automatiquement via le moteur de secours Canvas 2D.
             </span>
           )}
         </div>

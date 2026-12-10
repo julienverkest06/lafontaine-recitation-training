@@ -12,14 +12,48 @@ const INITIAL_STATE: RecitationState = {
   currentSection: 0,
 };
 
+function buildInitialState(
+  totalLines: number,
+  initialValidatedLines?: boolean[]
+): RecitationState {
+  if (!initialValidatedLines || initialValidatedLines.length === 0 || totalLines === 0) {
+    return INITIAL_STATE;
+  }
+
+  let contiguousCount = 0;
+  while (contiguousCount < totalLines && initialValidatedLines[contiguousCount]) {
+    contiguousCount += 1;
+  }
+
+  if (contiguousCount === 0 || contiguousCount >= totalLines) {
+    return INITIAL_STATE;
+  }
+
+  const validatedLines = Array.from({ length: contiguousCount }, () => true);
+  return {
+    recitation: '',
+    validatedLines,
+    correctCount: contiguousCount,
+    currentLineIndex: contiguousCount,
+    currentSection: Math.floor(contiguousCount / VERSES_PER_SECTION),
+  };
+}
+
 function getOpacity(index: number): number {
   const baseOpacity = 0.3;
   const opacityStep = (1 - baseOpacity) / (VERSES_PER_SECTION - 1);
   return baseOpacity + opacityStep * (VERSES_PER_SECTION - 1 - index);
 }
 
-export function useRecitation({ poem, onValidation, onTextChange }: UseRecitationProps) {
-  const [state, setState] = useState<RecitationState>(INITIAL_STATE);
+export function useRecitation({
+  poem,
+  initialValidatedLines,
+  onValidation,
+  onTextChange,
+}: UseRecitationProps) {
+  const [state, setState] = useState<RecitationState>(() =>
+    buildInitialState(poem?.content.length ?? 0, initialValidatedLines)
+  );
 
   const validateMultipleVerses = useCallback(
     (count: number): string[] => {
@@ -34,7 +68,7 @@ export function useRecitation({ poem, onValidation, onTextChange }: UseRecitatio
       for (let offset = 0; offset < maxToValidate; offset++) {
         const lineIndex = state.currentLineIndex + offset;
         const targetLine = poem.content[lineIndex];
-        addRecitedVerse(poem.id.toString(), poem.title, targetLine);
+        addRecitedVerse(poem.id, poem.title, targetLine, lineIndex);
         newValidatedLines[lineIndex] = true;
         validatedTexts.push(targetLine);
       }
@@ -77,9 +111,9 @@ export function useRecitation({ poem, onValidation, onTextChange }: UseRecitatio
   );
 
   const updateRecitation = useCallback(
-    (text: string) => {
+    (text: string, lineIndexOverride?: number) => {
       setState((prev) => ({ ...prev, recitation: text }));
-      onTextChange(text, state.currentLineIndex);
+      onTextChange(text, lineIndexOverride ?? state.currentLineIndex);
     },
     [onTextChange, state.currentLineIndex]
   );

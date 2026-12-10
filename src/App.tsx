@@ -13,14 +13,16 @@ import { BlogPage } from './components/pages/BlogPage';
 import { ProgressPage } from './components/pages/ProgressPage';
 import { fables } from './data/fables';
 import { findFableBySlug, sortFablesByBookOrder } from './data/fablesQueries';
+import { findGameBySlug } from './data/games';
 import { findIllustratorBySlug } from './data/illustrators';
 import { findBlogPostBySlug } from './data/blogPosts';
-import { findGameBySlug, type GameHighScoreMap, type GameId } from './types/games';
+import type { GameHighScoreMap, GameId } from './types/games';
 import type {
   AppMode,
   Difficulty,
   Poem,
   ReaderPreferences,
+  RecitationMode,
   RecitedVersesMap,
   WordMatchStatus,
 } from './types/poetry';
@@ -28,6 +30,7 @@ import {
   getVersesCount,
   incrementVersesCount,
   getRecitedVerses,
+  isPoemCompleted,
   saveLastSelectedPoem,
   getLastSelectedPoem,
   getReaderPreferences,
@@ -44,6 +47,11 @@ interface HashRoute {
   view?: 'single' | 'anthology';
   slug?: string;
   gameId?: GameId;
+}
+
+function getHashQuerySuffix(hash: string): string {
+  const queryIndex = hash.indexOf('?');
+  return queryIndex >= 0 ? hash.slice(queryIndex) : '';
 }
 
 function parseHashRoute(hash: string): HashRoute | null {
@@ -78,10 +86,85 @@ function parseHashRoute(hash: string): HashRoute | null {
   return null;
 }
 
-function writeHash(hash: string): void {
-  if (window.location.hash !== hash) {
-    window.history.replaceState(null, '', hash);
+function pushHash(hash: string, preserveQuery = false): void {
+  const query = preserveQuery ? getHashQuerySuffix(window.location.hash) : '';
+  const target = `${hash}${query}`;
+  if (window.location.hash !== target) {
+    window.history.pushState(null, '', target);
   }
+}
+
+function replaceHash(hash: string, preserveQuery = false): void {
+  const query = preserveQuery ? getHashQuerySuffix(window.location.hash) : '';
+  const target = `${hash}${query}`;
+  if (window.location.hash !== target) {
+    window.history.replaceState(null, '', target);
+  }
+}
+
+function buildCanonicalHash(state: {
+  mode: AppMode;
+  reciteView: ReciteView;
+  selectedPoem: Poem | null;
+  selectedGameId: GameId;
+  selectedIllustratorSlug: string | null;
+  selectedBlogSlug: string | null;
+  readerPreferences: ReaderPreferences;
+}): string {
+  switch (state.mode) {
+    case 'games':
+      return `#/jeux/${state.selectedGameId}`;
+    case 'illustrators':
+      return state.selectedIllustratorSlug
+        ? `#/illustrateurs/${state.selectedIllustratorSlug}`
+        : '#/illustrateurs';
+    case 'blog':
+      return state.selectedBlogSlug ? `#/blog/${state.selectedBlogSlug}` : '#/blog';
+    case 'progress':
+      return '#/progression';
+    case 'read':
+      if (state.readerPreferences.view === 'single' && state.selectedPoem) {
+        return `#/lire/${state.selectedPoem.slug}`;
+      }
+      return '#/lire';
+    case 'recite':
+      if (state.reciteView === 'active' && state.selectedPoem) {
+        return `#/reciter/${state.selectedPoem.slug}`;
+      }
+      return '#/reciter';
+  }
+}
+
+function buildResumeValidatedLines(poem: Poem, recitedVerses: RecitedVersesMap): boolean[] {
+  const entry = recitedVerses[String(poem.id)];
+  if (!entry || poem.content.length === 0) return [];
+
+  const flags = Array.from({ length: poem.content.length }, () => false);
+  if (entry.lineIndices && entry.lineIndices.length > 0) {
+    for (const idx of entry.lineIndices) {
+      if (idx >= 0 && idx < poem.content.length) {
+        flags[idx] = true;
+      }
+    }
+  } else {
+    const recitedSet = new Set(entry.lines);
+    for (let i = 0; i < poem.content.length; i++) {
+      if (recitedSet.has(poem.content[i])) {
+        flags[i] = true;
+      }
+    }
+  }
+
+  let contiguousCount = 0;
+  while (contiguousCount < flags.length && flags[contiguousCount]) {
+    contiguousCount += 1;
+  }
+
+  if (contiguousCount === 0 || contiguousCount >= poem.content.length) {
+    return [];
+  }
+
+  return Array.from({ length: contiguousCount }, () => true);
 }
 
 function getInitialState(): {
@@ -149,6 +232,7 @@ function getInitialState(): {
 
     if (initialRoute.mode === 'read') {
       const found = initialRoute.slug ? findFableBySlug(fables, initialRoute.slug) ?? null : null;
+      const view = initialRoute.slug && !found ? 'anthology' : initialRoute.view ?? basePrefs.view;
       return {
         mode: 'read',
         reciteView: 'catalog',
@@ -158,7 +242,7 @@ function getInitialState(): {
         selectedBlogSlug: null,
         readerPreferences: {
           ...basePrefs,
-          view: initialRoute.view ?? basePrefs.view,
+          view,
         },
       };
     }
@@ -192,6 +276,9 @@ function App() {
 
   const [mode, setMode] = useState<AppMode>(initial.mode);
   const [reciteView, setReciteView] = useState<ReciteView>(initial.reciteView);
+  const [recitationMode, setRecitationMode] = useState<RecitationMode>('text');
+  const [recitationSessionKey, setRecitationSessionKey] = useState(0);
+  const [initialValidatedLines, setInitialValidatedLines] = useState<boolean[]>([]);
   const [selectedPoem, setSelectedPoem] = useState<Poem | null>(initial.selectedPoem);
   const [selectedGameId, setSelectedGameId] = useState<GameId>(initial.selectedGameId);
   const [selectedIllustratorSlug, setSelectedIllustratorSlug] = useState<string | null>(
@@ -211,13 +298,19 @@ function App() {
     initial.readerPreferences
   );
 
+  // Sync canonical URL hash on initial mount (normalizes empty hash with lastPoem or invalid slugs)
+  useEffect(() => {
+    const canonical = buildCanonicalHash(initial);
+    if (window.location.hash || initial.reciteView === 'active') {
+      replaceHash(canonical, initial.mode === 'recite');
+    }
+  }, [initial]);
+
   const completedPoemIds = useMemo(() => {
-    const completed = new Set<string>();
+    const completed = new Set<number>();
     for (const poem of fables) {
-      const id = String(poem.id);
-      const entry = recitedVerses[id];
-      if (entry && entry.lines.length >= poem.content.length && poem.content.length > 0) {
-        completed.add(id);
+      if (isPoemCompleted(poem, recitedVerses[String(poem.id)])) {
+        completed.add(poem.id);
       }
     }
     return completed;
@@ -227,27 +320,30 @@ function App() {
     setIsRecitationFocused(false);
 
     if (route.mode === 'games') {
+      const targetGameId = route.gameId ?? 'corbeau-renard';
       setMode('games');
-      if (route.gameId) {
-        setSelectedGameId(route.gameId);
-      }
+      setSelectedGameId(targetGameId);
+      replaceHash(`#/jeux/${targetGameId}`);
       return;
     }
 
     if (route.mode === 'illustrators') {
       setMode('illustrators');
       setSelectedIllustratorSlug(route.slug ?? null);
+      replaceHash(route.slug ? `#/illustrateurs/${route.slug}` : '#/illustrateurs');
       return;
     }
 
     if (route.mode === 'blog') {
       setMode('blog');
       setSelectedBlogSlug(route.slug ?? null);
+      replaceHash(route.slug ? `#/blog/${route.slug}` : '#/blog');
       return;
     }
 
     if (route.mode === 'progress') {
       setMode('progress');
+      replaceHash('#/progression');
       return;
     }
 
@@ -259,17 +355,26 @@ function App() {
           saveReaderPreferences(next);
           return next;
         });
+        replaceHash('#/lire');
       } else if (route.slug) {
         const found = findFableBySlug(fables, route.slug);
         if (found) {
           setSelectedPoem(found);
           saveLastSelectedPoem(found.id);
+          setReaderPreferences((prev) => {
+            const next = { ...prev, view: 'single' as const };
+            saveReaderPreferences(next);
+            return next;
+          });
+          replaceHash(`#/lire/${found.slug}`);
+        } else {
+          setReaderPreferences((prev) => {
+            const next = { ...prev, view: 'anthology' as const };
+            saveReaderPreferences(next);
+            return next;
+          });
+          replaceHash('#/lire');
         }
-        setReaderPreferences((prev) => {
-          const next = { ...prev, view: 'single' as const };
-          saveReaderPreferences(next);
-          return next;
-        });
       }
       return;
     }
@@ -280,27 +385,39 @@ function App() {
       if (found) {
         setSelectedPoem(found);
         setReciteView('active');
+        setInitialValidatedLines([]);
         setValidatedLines([]);
         setCurrentTypedText('');
         setCurrentLineIndex(0);
         setSpokenWordStatuses(null);
+        setRecitationSessionKey((prev) => prev + 1);
         saveLastSelectedPoem(found.id);
+        replaceHash(`#/reciter/${found.slug}`, true);
         return;
       }
     }
     setReciteView('catalog');
+    replaceHash('#/reciter', true);
   }, []);
 
   useEffect(() => {
-    const handleHashChange = () => {
+    const syncFromLocation = () => {
       const route = parseHashRoute(window.location.hash);
       if (route) {
         applyHashRoute(route);
+      } else {
+        setMode('recite');
+        setReciteView('catalog');
+        setIsRecitationFocused(false);
       }
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('popstate', syncFromLocation);
+    };
   }, [applyHashRoute]);
 
   const scrollToTop = useCallback(() => {
@@ -308,26 +425,32 @@ function App() {
   }, []);
 
   const handlePoemSelect = useCallback(
-    (poem: Poem) => {
+    (poem: Poem, options?: { resume?: boolean }) => {
+      const resumed = options?.resume ? buildResumeValidatedLines(poem, recitedVerses) : [];
+      const startIndex = resumed.length;
+
       setMode('recite');
       setReciteView('active');
+      setIsRecitationFocused(false);
       setSelectedPoem(poem);
-      setValidatedLines([]);
+      setInitialValidatedLines(resumed);
+      setValidatedLines(resumed);
       setCurrentTypedText('');
-      setCurrentLineIndex(0);
+      setCurrentLineIndex(startIndex);
       setSpokenWordStatuses(null);
+      setRecitationSessionKey((prev) => prev + 1);
       saveLastSelectedPoem(poem.id);
-      writeHash(`#/reciter/${poem.Slug}`);
+      pushHash(`#/reciter/${poem.slug}`, true);
       scrollToTop();
     },
-    [scrollToTop]
+    [recitedVerses, scrollToTop]
   );
 
   const handleOpenRecitationCatalog = useCallback(() => {
     setMode('recite');
     setReciteView('catalog');
     setIsRecitationFocused(false);
-    writeHash('#/reciter');
+    pushHash('#/reciter', true);
     scrollToTop();
   }, [scrollToTop]);
 
@@ -342,7 +465,7 @@ function App() {
         saveReaderPreferences(next);
         return next;
       });
-      writeHash(`#/lire/${poem.Slug}`);
+      pushHash(`#/lire/${poem.slug}`);
       scrollToTop();
     },
     [scrollToTop]
@@ -356,7 +479,7 @@ function App() {
       saveReaderPreferences(next);
       return next;
     });
-    writeHash('#/lire');
+    pushHash('#/lire');
     scrollToTop();
   }, [scrollToTop]);
 
@@ -366,12 +489,13 @@ function App() {
       saveReaderPreferences(next);
 
       if (next.view === 'anthology') {
-        writeHash('#/lire');
+        pushHash('#/lire');
       } else {
         const target = selectedPoem ?? orderedFables[0];
         if (target) {
           setSelectedPoem(target);
-          writeHash(`#/lire/${target.Slug}`);
+          saveLastSelectedPoem(target.id);
+          pushHash(`#/lire/${target.slug}`);
         }
       }
     },
@@ -416,6 +540,7 @@ function App() {
   );
 
   const handleResetProgress = useCallback(() => {
+    setInitialValidatedLines([]);
     setValidatedLines([]);
     setCurrentTypedText('');
     setCurrentLineIndex(0);
@@ -427,7 +552,7 @@ function App() {
       setMode('games');
       setSelectedGameId(gameId);
       setIsRecitationFocused(false);
-      writeHash(`#/jeux/${gameId}`);
+      pushHash(`#/jeux/${gameId}`);
       scrollToTop();
     },
     [scrollToTop]
@@ -438,7 +563,7 @@ function App() {
       setMode('illustrators');
       setSelectedIllustratorSlug(slug);
       setIsRecitationFocused(false);
-      writeHash(slug ? `#/illustrateurs/${slug}` : '#/illustrateurs');
+      pushHash(slug ? `#/illustrateurs/${slug}` : '#/illustrateurs');
       scrollToTop();
     },
     [scrollToTop]
@@ -449,7 +574,7 @@ function App() {
       setMode('blog');
       setSelectedBlogSlug(slug);
       setIsRecitationFocused(false);
-      writeHash(slug ? `#/blog/${slug}` : '#/blog');
+      pushHash(slug ? `#/blog/${slug}` : '#/blog');
       scrollToTop();
     },
     [scrollToTop]
@@ -458,7 +583,7 @@ function App() {
   const handleOpenProgress = useCallback(() => {
     setMode('progress');
     setIsRecitationFocused(false);
-    writeHash('#/progression');
+    pushHash('#/progression');
     scrollToTop();
   }, [scrollToTop]);
 
@@ -508,6 +633,7 @@ function App() {
 
       <TopNav
         mode={mode}
+        selectedGameId={selectedGameId}
         versesCount={totalVersesCount}
         completedCount={completedPoemIds.size}
         totalFablesCount={fables.length}
@@ -516,7 +642,7 @@ function App() {
       />
 
       <main className="container mx-auto px-4 py-8 sm:py-10">
-        <Title text="Fables de La Fontaine" />
+        <Title text="Les Fables de La Fontaine" />
 
         <div className="max-w-4xl mx-auto space-y-8">
           {mode === 'games' ? (
@@ -569,7 +695,7 @@ function App() {
                 poem={activeReaderPoem}
                 poems={fables}
                 preferences={readerPreferences}
-                isCompleted={completedPoemIds.has(String(activeReaderPoem.id))}
+                isCompleted={completedPoemIds.has(activeReaderPoem.id)}
                 onPreferencesChange={handleReaderPreferencesChange}
                 onSelectPoem={handleReadPoem}
                 onStartRecitation={handlePoemSelect}
@@ -600,7 +726,11 @@ function App() {
               <div className="w-full">
                 <RecitationArea
                   poem={selectedPoem}
+                  mode={recitationMode}
+                  onModeChange={setRecitationMode}
+                  sessionKey={recitationSessionKey}
                   difficulty={difficulty}
+                  initialValidatedLines={initialValidatedLines}
                   onDifficultyChange={setDifficulty}
                   onValidation={handleValidation}
                   onTextChange={handleTextChange}

@@ -1,14 +1,14 @@
 import {
   ArrowLeft,
-  ArrowRight,
   BookOpen,
   CheckCircle2,
   PenLine,
 } from 'lucide-react';
 import type { Poem, ReaderFontSize, ReaderPreferences } from '../../types/poetry';
-import { getAdjacentFables, toRomanNumeral } from '../../data/fablesQueries';
+import { formatFableReference, getAdjacentFables } from '../../data/fablesQueries';
 import { countEnrichedTerms } from '../../utils/enrichedText';
 import Card from '../ui/Card';
+import { PrevNextNav } from '../ui/PrevNextNav';
 import { EnrichedVerses } from './EnrichedVerses';
 import { ReaderControls } from './ReaderControls';
 
@@ -67,10 +67,10 @@ export function FableReader({
             <button
               type="button"
               onClick={() => onStartRecitation(poem)}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               <PenLine className="w-4 h-4" aria-hidden="true" />
-              S'entraîner sur cette fable
+              Réciter cette fable
             </button>
           </div>
 
@@ -86,17 +86,19 @@ export function FableReader({
                 {isCompleted && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded-full">
                     <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    Récitée
+                    Maîtrisée
                   </span>
                 )}
               </div>
-              <p className="text-base text-gray-600 mt-1">
-                {poem.author} · Livre {toRomanNumeral(poem.livre)}, fable {poem.number}
+              <p className="text-base text-gray-600 mt-1 tabular-nums">
+                {poem.author} · {formatFableReference(poem)}
                 {poem.year ? ` (${poem.year})` : ''} · {poem.content.length} vers
               </p>
               {definitionsCount > 0 && (
-                <p className="text-xs text-indigo-700 mt-1">
-                  Survolez ou touchez les mots soulignés en pointillés pour afficher leur définition ({definitionsCount} terme{definitionsCount > 1 ? 's' : ''}).
+                <p className="text-xs text-indigo-700 mt-1 tabular-nums">
+                  Survolez, sélectionnez au clavier ou touchez les mots soulignés en pointillés pour
+                  afficher leur définition ({definitionsCount} terme
+                  {definitionsCount > 1 ? 's' : ''}).
                 </p>
               )}
             </div>
@@ -114,44 +116,27 @@ export function FableReader({
           lineNumberWidthClassName="w-7"
         />
 
-        <nav
-          aria-label="Navigation entre les fables"
-          className="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
-        >
-          {prev ? (
-            <button
-              type="button"
-              onClick={() => onSelectPoem(prev)}
-              className="flex items-center gap-2 px-4 py-2.5 text-left rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4 text-indigo-600 shrink-0" aria-hidden="true" />
-              <div className="min-w-0">
-                <div className="text-xs text-gray-500">Fable précédente</div>
-                <div className="text-sm font-serif font-medium text-gray-800 truncate">
-                  {prev.title}
-                </div>
-              </div>
-            </button>
-          ) : (
-            <div />
-          )}
-
-          {next && (
-            <button
-              type="button"
-              onClick={() => onSelectPoem(next)}
-              className="flex items-center justify-end gap-2 px-4 py-2.5 text-right rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition-colors"
-            >
-              <div className="min-w-0">
-                <div className="text-xs text-gray-500">Fable suivante</div>
-                <div className="text-sm font-serif font-medium text-gray-800 truncate">
-                  {next.title}
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-indigo-600 shrink-0" aria-hidden="true" />
-            </button>
-          )}
-        </nav>
+        <PrevNextNav
+          ariaLabel="Navigation entre les fables"
+          prev={
+            prev
+              ? {
+                  label: 'Fable précédente',
+                  title: prev.title,
+                  onClick: () => onSelectPoem(prev),
+                }
+              : null
+          }
+          next={
+            next
+              ? {
+                  label: 'Fable suivante',
+                  title: next.title,
+                  onClick: () => onSelectPoem(next),
+                }
+              : null
+          }
+        />
       </Card>
     </div>
   );

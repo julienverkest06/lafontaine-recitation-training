@@ -5,7 +5,7 @@ import { FableReader } from '../reader/FableReader';
 
 describe('FableReader', () => {
   it('affiche tous les vers de la fable et permet de lancer la récitation', () => {
-    const poem = fables.find((f) => f.Slug === 'le-corbeau-et-le-renard')!;
+    const poem = fables.find((f) => f.slug === 'le-corbeau-et-le-renard')!;
     const onStartRecitation = vi.fn();
 
     render(
@@ -24,12 +24,12 @@ describe('FableReader', () => {
     expect(screen.getByText(poem.content[0])).toBeInTheDocument();
     expect(screen.getByText(poem.content[poem.content.length - 1])).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /S'entraîner sur cette fable/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Réciter cette fable/i }));
     expect(onStartRecitation).toHaveBeenCalledWith(poem);
   });
 
-  it('affiche la définition d’un mot annoté au survol et la masque à la sortie ou avec Échap', () => {
-    const poem = fables.find((f) => f.Slug === 'le-loup-et-le-chien')!;
+  it('affiche la définition d’un mot annoté au survol, au clavier et la masque à la sortie ou avec Échap', () => {
+    const poem = fables.find((f) => f.slug === 'le-loup-et-le-chien')!;
 
     render(
       <FableReader
@@ -60,10 +60,17 @@ describe('FableReader', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent('Grand chien de garde puissant.');
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    // Accès au clavier (élément bouton natif focusable)
+    expect(dogueTerm.tagName).toBe('BUTTON');
+    fireEvent.focusIn(dogueTerm);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Grand chien de garde puissant.');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
   it('gère les termes imbriqués dans la dédicace À Monseigneur le Dauphin', () => {
-    const poem = fables.find((f) => f.Slug === 'a-monseigneur-le-dauphin')!;
+    const poem = fables.find((f) => f.slug === 'a-monseigneur-le-dauphin')!;
 
     render(
       <FableReader

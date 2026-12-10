@@ -163,13 +163,20 @@ export function getCanopyArchY(x: number): number {
   return 2.68 - normalized * normalized * 0.42 - Math.max(0, x - 2.1) * 0.14;
 }
 
+export const VANITY_MAX = 260;
+
+export function getVanityPercent(vanity: number, caughtCount: number): number {
+  const effectiveVanity = vanity + caughtCount * 1.4;
+  return Math.min(100, Math.max(0, Math.round((effectiveVanity / VANITY_MAX) * 100)));
+}
+
 export function getTempoProfile(vanity: number, caughtCount: number): TempoProfile {
   const effectiveVanity = vanity + caughtCount * 1.4;
 
   if (effectiveVanity < 20) {
     return {
       level: 1,
-      title: 'Perchée timide',
+      title: 'Perché timide',
       dropInterval: 1.85,
       fallSpeed: 2.35,
       crowMoveSpeed: 2.6,
@@ -431,7 +438,7 @@ export function triggerFlattery(
 
   state.flatterCooldown = FLATTER_COOLDOWN_SECONDS;
   state.flatterBoostTimer = FLATTER_BOOST_SECONDS;
-  state.vanity = Math.min(260, state.vanity + 18);
+  state.vanity = Math.min(VANITY_MAX, state.vanity + 18);
   state.crowExcitement = 1;
   state.foxHopTimer = 0.28;
   // Accelerate the crow's next drop immediately!
@@ -667,7 +674,7 @@ export function stepGame(
 
       const vanityGain =
         cheese.kind === 'phoenix' ? 18 : cheese.kind === 'swift' ? 14 : 10;
-      state.vanity = Math.min(260, state.vanity + vanityGain);
+      state.vanity = Math.min(VANITY_MAX, state.vanity + vanityGain);
       state.foxHopTimer = 0.26;
       state.crowExcitement = 1;
 
@@ -682,7 +689,7 @@ export function stepGame(
       state.lastScorePopup = {
         text:
           cheese.kind === 'phoenix'
-            ? `+${earned} · Fromage d'Or !`
+            ? `+${earned} · Fromage d’Or !`
             : multiplier > 1
               ? `+${earned} (×${multiplier})`
               : `+${earned}`,

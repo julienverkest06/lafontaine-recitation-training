@@ -12,7 +12,7 @@ import {
   RefreshCw,
   Sparkles,
 } from 'lucide-react';
-import type { BaseRecitationProps } from '../../common/types';
+import type { VoiceRecitationProps } from '../../common/types';
 import { useRecitation } from '../../common/useRecitation';
 import { RecitationShell } from '../../common/RecitationShell';
 import { useVoiceRecognition } from '../../useVoiceRecognition';
@@ -20,6 +20,7 @@ import { CompletionMessage } from '../../CompletionMessage';
 import { VoiceDebugPanel } from './VoiceDebugPanel';
 import { DEFAULT_VAD_THRESHOLD } from '../../../../services/speech/audioCapture';
 import type {
+  DebugLogLevel,
   EngineDebugLogEvent,
   SpeechEngineId,
   TranscriptEvent,
@@ -29,15 +30,11 @@ import {
   alignTranscriptToPoem,
   type VoiceAlignmentResult,
 } from '../../../../utils/phoneticAligner';
-import {
-  buildWhisperInitialPrompt,
-  extractFableGlossary,
-} from '../../../../data/lafontaineLexicon';
+import { extractFableGlossary } from '../../../../data/lafontaineLexicon';
 import {
   appendDebugEntry,
   createDebugEntry,
   isDebugEnabledInUrl,
-  type DebugLogLevel,
   type DebugLogSource,
   type VoiceDebugEntry,
 } from '../../../../utils/voiceDebugLogger';
@@ -46,13 +43,14 @@ import { cn } from '../../../../lib/utils';
 export function VoiceRecitation({
   poem,
   difficulty,
+  initialValidatedLines,
   onDifficultyChange,
   onValidation,
   onTextChange,
   onWordStatusesChange,
   onFocusChange,
   onModeSwitch,
-}: BaseRecitationProps) {
+}: VoiceRecitationProps) {
   const [engineId, setEngineId] = useState<SpeechEngineId>('web-speech');
   const [whisperModel, setWhisperModel] = useState<WhisperModelVariant>('base');
   const [vadThreshold, setVadThresholdState] = useState<number>(DEFAULT_VAD_THRESHOLD);
@@ -78,27 +76,29 @@ export function VoiceRecitation({
     getOpacity,
     VERSES_PER_SECTION,
     restart,
-  } = useRecitation({ poem, onValidation, onTextChange });
+  } = useRecitation({ poem, initialValidatedLines, onValidation, onTextChange });
 
   const isCompleted =
     state.correctCount === poem.content.length && state.correctCount > 0;
 
   const glossary = useMemo(() => extractFableGlossary(poem, 12), [poem]);
 
-  const validatedTexts = useMemo(
-    () => poem.content.filter((_, i) => state.validatedLines[i]),
-    [poem.content, state.validatedLines]
-  );
+  const startOptions = useMemo(() => ({ vadThreshold }), [vadThreshold]);
 
-  const startOptions = useMemo(
-    () => ({
-      vocabularyHints: glossary,
-      contextVerses: validatedTexts.slice(-2),
-      initialPrompt: buildWhisperInitialPrompt(poem, validatedTexts),
-      vadThreshold,
-    }),
-    [glossary, poem, validatedTexts, vadThreshold]
-  );
+  useEffect(() => {
+    const syncDebugFromUrl = () => {
+      if (isDebugEnabledInUrl(window.location.search, window.location.hash)) {
+        setDebugMode(true);
+      }
+    };
+
+    window.addEventListener('hashchange', syncDebugFromUrl);
+    window.addEventListener('popstate', syncDebugFromUrl);
+    return () => {
+      window.removeEventListener('hashchange', syncDebugFromUrl);
+      window.removeEventListener('popstate', syncDebugFromUrl);
+    };
+  }, []);
 
   const pushDebugLog = useCallback(
     (
@@ -163,7 +163,7 @@ export function VoiceRecitation({
       pushDebugLog(
         'info',
         'aligner',
-        `Alignement vers #${state.currentLineIndex + 1} : validés=${alignment.matchedVersesCount}, nettoyé="${alignment.bestCleanedText}"`,
+        `Alignement vers #${state.currentLineIndex + 1} : validés=${alignment.matchedVersesCount}, nettoyé=« ${alignment.bestCleanedText} »`,
         {
           restartDetected: alignment.restartDetected,
           removedFillers: alignment.removedFillers,
@@ -194,7 +194,7 @@ export function VoiceRecitation({
           alignment.remainingTranscript ? alignment.currentLineWordStatuses : null,
           nextIndex
         );
-        updateRecitation(alignment.remainingTranscript);
+        updateRecitation(alignment.remainingTranscript, nextIndex);
         if (alignment.matchedVersesCount > 1) {
           showTransientNotice(`${alignment.matchedVersesCount} vers validés en continu`);
         }
@@ -288,7 +288,7 @@ export function VoiceRecitation({
         handleRestart();
       }}
       modeSwitchTitle="Passer en mode texte"
-      modeSwitchIcon={<Keyboard className="w-4 h-4" />}
+      modeSwitchIcon={<Keyboard className="w-4 h-4" aria-hidden="true" />}
       modeSwitchTooltip={
         <div className="flex items-center gap-2">
           <span>Retour au mode texte</span>
@@ -376,10 +376,10 @@ export function VoiceRecitation({
                   ? 'bg-slate-900 text-amber-300 border-slate-700'
                   : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-100'
               )}
-              title="Activer le mode diagnostic et simulateur vocal"
+              title="Activer la console de diagnostic et le simulateur vocal"
             >
               <Bug className="w-3.5 h-3.5" aria-hidden="true" />
-              Debug
+              Diagnostic
             </button>
 
             {isListening && (
@@ -424,7 +424,7 @@ export function VoiceRecitation({
             {engineId === 'whisper-webgpu' && inferenceDevice
               ? ` · ${inferenceDevice.toUpperCase()}`
               : ''}
-            {' · '}Filtre hésitations & phonétique La Fontaine
+            {' · '}Filtre hésitations &amp; phonétique La Fontaine
           </span>
         </div>
 
@@ -435,7 +435,7 @@ export function VoiceRecitation({
                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                 Chargement du modèle Whisper (mis en cache navigateur)…
               </span>
-              {modelProgress !== null && <span>{modelProgress}%</span>}
+              {modelProgress !== null && <span className="tabular-nums">{modelProgress}%</span>}
             </div>
             <div className="h-1.5 w-full bg-indigo-100 rounded-full overflow-hidden">
               <div
@@ -446,7 +446,6 @@ export function VoiceRecitation({
           </div>
         )}
 
-        {/* Zone de validation / transcription en direct */}
         <div
           aria-live="polite"
           className={cn(
@@ -455,7 +454,7 @@ export function VoiceRecitation({
           )}
         >
           <div className="space-y-1.5">
-            <div className="text-xs font-medium uppercase tracking-wide text-gray-400">
+            <div className="text-xs font-medium uppercase tracking-wide text-gray-400 tabular-nums">
               Texte dicté en direct (vers {state.currentLineIndex + 1}/{poem.content.length})
             </div>
             {displayedLiveText ? (
@@ -511,8 +510,8 @@ export function VoiceRecitation({
                 ? 'bg-red-100 hover:bg-red-200 text-red-700 ring-4 ring-red-50'
                 : 'bg-indigo-600 hover:bg-indigo-700 text-white'
             )}
-            title={isListening ? 'Arrêter la dictée' : 'Commencer la dictée'}
-            aria-label={isListening ? 'Arrêter la dictée' : 'Commencer la dictée'}
+            title={isListening ? "Arrêter l'écoute" : 'Commencer la dictée'}
+            aria-label={isListening ? "Arrêter l'écoute" : 'Commencer la dictée'}
           >
             {isLoadingModel ? (
               <>
@@ -555,7 +554,7 @@ export function VoiceRecitation({
           }}
           onFlushAudioNow={flushAudioNow}
           onSimulateTranscript={(text) => {
-            pushDebugLog('info', 'ui', `Dictée simulée injectée : "${text}"`);
+            pushDebugLog('info', 'ui', `Dictée simulée injectée : « ${text} »`);
             handleTranscript({
               text,
               alternatives: [text],

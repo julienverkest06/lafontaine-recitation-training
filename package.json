@@ -1,5 +1,6 @@
 {
-  "name": "poetry-recital",
+  "name": "lafontaine-recitation-training",
+  "description": "Application interactive de lecture, récitation (écrit et voix), jeux 3D, illustrateurs et blog autour des Fables de Jean de La Fontaine",
   "private": true,
   "version": "1.0.0",
   "type": "module",

@@ -1,4 +1,6 @@
-# Audit technique du projet
+# Audit technique initial du projet (archive historique)
+
+> **Statut : Résolu / Historique** — Cet audit documente l'état initial du dépôt au 22 novembre 2026 (avant modernisation). L'ensemble des bugs B1–B8, les anomalies de `fables.ts` (lignes vides, espaces, 29 liens `prev`/`next` cassés, champs CMS inutilisés, `Slug` → `slug`), le code mort, la stack obsolète et les points d'accessibilité ont depuis été corrigés. Consulter [`ARCHITECTURE.md`](./ARCHITECTURE.md) et [`MODERNIZATION.md`](./MODERNIZATION.md) pour l'état actuel.
 
 **Date de l'audit** : 22 novembre 2026  
 **Périmètre** : Ensemble du dépôt (`src/`, `public/`, configuration build/TS/CSS, CI/CD GitHub Actions).

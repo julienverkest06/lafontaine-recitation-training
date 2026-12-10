@@ -1,6 +1,6 @@
 export type BlogCategory = 'Pédagogie' | 'Langue & Lexique' | 'Histoire littéraire' | 'Poétique';
 
-export interface BlogSection {
+interface BlogSection {
   heading: string;
   paragraphs: string[];
   quote?: {
@@ -111,7 +111,7 @@ export const blogPosts: BlogPost[] = [
           'Mais La Fontaine transforme de courts récits en prose en véritables petites comédies en vers, dotées de dialogues vifs et d’une psychologie nuancée.',
         ],
         quote: {
-          text: 'Tout parle en mon ouvrage, et même les poissons : je me sers d’animaux pour instruire les hommes.',
+          text: 'Tout parle en mon ouvrage, et même les poissons : […] Je me sers d’animaux pour instruire les hommes.',
           source: 'Jean de La Fontaine — À Monseigneur le Dauphin',
         },
       },

@@ -6,10 +6,6 @@ export class StorybookAudio {
   private ctx: AudioContext | null = null;
   private muted = false;
 
-  public isMuted(): boolean {
-    return this.muted;
-  }
-
   public setMuted(muted: boolean): void {
     this.muted = muted;
   }

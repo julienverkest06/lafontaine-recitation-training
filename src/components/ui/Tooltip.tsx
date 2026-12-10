@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, type ReactNode } from 'react';
+import { useState, useRef, useEffect, useId, type ReactNode } from 'react';
 import { cn } from '../../lib/utils';
 
 interface TooltipProps {
@@ -9,8 +9,8 @@ interface TooltipProps {
 
 export function Tooltip({ children, content, className }: TooltipProps) {
   const [isVisible, setIsVisible] = useState(false);
-  const tooltipRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<number | undefined>(undefined);
+  const tooltipId = useId();
 
   const showTooltip = () => {
     window.clearTimeout(timeoutRef.current);
@@ -32,6 +32,7 @@ export function Tooltip({ children, content, className }: TooltipProps) {
   return (
     <div
       className="relative inline-block"
+      aria-describedby={isVisible ? tooltipId : undefined}
       onMouseEnter={showTooltip}
       onMouseLeave={hideTooltip}
       onFocus={showTooltip}
@@ -40,7 +41,7 @@ export function Tooltip({ children, content, className }: TooltipProps) {
       {children}
       {isVisible && (
         <div
-          ref={tooltipRef}
+          id={tooltipId}
           className={cn(
             'absolute z-50 px-3 py-2 text-sm text-white bg-gray-900 rounded-lg shadow-lg whitespace-nowrap',
             className
@@ -49,6 +50,7 @@ export function Tooltip({ children, content, className }: TooltipProps) {
         >
           {content}
           <div
+            aria-hidden="true"
             className="absolute w-2 h-2 bg-gray-900 transform rotate-45 -translate-y-1/2"
             style={{ top: '50%', left: '-4px' }}
           />

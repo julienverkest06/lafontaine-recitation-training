@@ -1,6 +1,6 @@
-import { normalizeText } from './validation';
+import { normalizeText, tokenizeNormalized } from './validation';
 
-export interface CleanedSpeechResult {
+interface CleanedSpeechResult {
   cleanedText: string;
   restartDetected: boolean;
   resetFableRequested: boolean;
@@ -15,7 +15,8 @@ const FULL_RESET_PATTERNS: RegExp[] = [
 ];
 
 /**
- * Spoken French self-correction / restart markers.
+ * Spoken French self-correction / restart markers (evaluated on normalized text,
+ * where accents and apostrophes have already been stripped).
  * When matched, everything spoken BEFORE the last marker is discarded so only
  * the user's fresh attempt is evaluated.
  */
@@ -25,8 +26,8 @@ const RESTART_MARKER_PATTERNS: RegExp[] = [
   /\battends?\s+je\s+(?:recommence|reprends|refais)\b/gi,
   /\bje\s+me\s+suis\s+trompee?\b/gi,
   /\b(?:je|on)\s+(?:recommence|reprends|refais)\b/gi,
-  /\bnon\s+c'?est\s+pas\s+ca\b/gi,
-  /\bc'?est\s+pas\s+ca\b/gi,
+  /\bnon\s+cest\s+pas\s+ca\b/gi,
+  /\bcest\s+pas\s+ca\b/gi,
   /\boups\b/gi,
   /\bmince\b/gi,
   /\bzut\b/gi,
@@ -54,8 +55,13 @@ const SINGLE_WORD_FILLERS = new Set([
 
 const MULTI_WORD_FILLERS = ['du coup', 'en fait', 'tu vois', 'eh ben'];
 
-function tokenize(normalized: string): string[] {
-  return normalized.split(/\s+/).filter(Boolean);
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function containsWholePhrase(normalizedHaystack: string, phrase: string): boolean {
+  const regex = new RegExp(`(^|\\s)${escapeRegex(phrase)}(?=\\s|$)`);
+  return regex.test(normalizedHaystack);
 }
 
 /**
@@ -75,7 +81,7 @@ function deduplicateFalseStarts(tokens: string[], targetNormalized: string): str
         const first = current.slice(i, i + ngramSize).join(' ');
         const second = current.slice(i + ngramSize, i + ngramSize * 2).join(' ');
 
-        if (first === second && !targetNormalized.includes(`${first} ${second}`)) {
+        if (first === second && !containsWholePhrase(targetNormalized, `${first} ${second}`)) {
           // Skip the first occurrence so we keep the latest attempt
           i += ngramSize;
           continue;
@@ -98,7 +104,7 @@ export function cleanSpokenTranscript(
 ): CleanedSpeechResult {
   const normalizedRaw = normalizeText(rawTranscript);
   const normalizedTarget = normalizeText(targetLine);
-  const targetTokens = new Set(tokenize(normalizedTarget));
+  const targetTokens = new Set(tokenizeNormalized(normalizedTarget));
 
   if (!normalizedRaw) {
     return {
@@ -125,8 +131,8 @@ export function cleanSpokenTranscript(
 
     while ((match = regex.exec(working)) !== null) {
       const matchedPhrase = match[0].trim();
-      // Never treat a phrase as a restart marker if it actually appears in the target verse
-      if (normalizedTarget.includes(matchedPhrase)) {
+      // Never treat a phrase as a restart marker if it actually appears as a whole phrase in the target verse
+      if (containsWholePhrase(normalizedTarget, matchedPhrase)) {
         continue;
       }
       const endPos = match.index + match[0].length;
@@ -144,8 +150,8 @@ export function cleanSpokenTranscript(
   // 3. Remove multi-word fillers not present in the target verse
   const removedFillers: string[] = [];
   for (const filler of MULTI_WORD_FILLERS) {
-    if (normalizedTarget.includes(filler)) continue;
-    const fillerRegex = new RegExp(`(^|\\s)${filler}(?=\\s|$)`, 'g');
+    if (containsWholePhrase(normalizedTarget, filler)) continue;
+    const fillerRegex = new RegExp(`(^|\\s)${escapeRegex(filler)}(?=\\s|$)`, 'g');
     if (fillerRegex.test(working)) {
       removedFillers.push(filler);
       working = working.replace(fillerRegex, '$1');
@@ -154,7 +160,7 @@ export function cleanSpokenTranscript(
 
   // 4. Remove single-word fillers not present in the target verse
   const tokensAfterFillers: string[] = [];
-  for (const token of tokenize(working)) {
+  for (const token of tokenizeNormalized(working)) {
     if (SINGLE_WORD_FILLERS.has(token) && !targetTokens.has(token)) {
       removedFillers.push(token);
       continue;

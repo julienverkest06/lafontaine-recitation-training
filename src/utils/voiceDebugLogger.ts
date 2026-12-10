@@ -1,12 +1,11 @@
 import type {
+  DebugLogLevel,
   InferenceDevice,
   SpeechAudioState,
   SpeechEngineId,
   SpeechEngineStatus,
   VoiceTelemetry,
 } from '../services/speech/types';
-
-export type DebugLogLevel = 'info' | 'warn' | 'error';
 
 export type DebugLogSource =
   | 'engine'
@@ -26,7 +25,7 @@ export interface VoiceDebugEntry {
   details?: Record<string, unknown>;
 }
 
-export interface VoiceEnvironmentDiagnostics {
+interface VoiceEnvironmentDiagnostics {
   isSecureContext: boolean;
   hasSpeechRecognition: boolean;
   hasWebkitSpeechRecognition: boolean;
@@ -38,7 +37,7 @@ export interface VoiceEnvironmentDiagnostics {
   userAgent: string;
 }
 
-export const MAX_DEBUG_ENTRIES = 100;
+const MAX_DEBUG_ENTRIES = 100;
 
 let nextEntryId = 1;
 
@@ -46,7 +45,7 @@ function padNumber(n: number, len: number = 2): string {
   return String(n).padStart(len, '0');
 }
 
-export function formatDebugTimestamp(date: Date = new Date()): string {
+function formatDebugTimestamp(date: Date = new Date()): string {
   return `${padNumber(date.getHours())}:${padNumber(date.getMinutes())}:${padNumber(
     date.getSeconds()
   )}.${padNumber(date.getMilliseconds(), 3)}`;

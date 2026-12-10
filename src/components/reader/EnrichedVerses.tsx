@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Poem } from '../../types/poetry';
 import { cn } from '../../lib/utils';
 import {
@@ -30,22 +30,43 @@ interface EnrichedVersesProps {
 const POPOVER_MAX_WIDTH = 300;
 const VIEWPORT_MARGIN = 16;
 
-function renderSegments(segments: EnrichedSegment[], keyPrefix: string): ReactNode[] {
+function renderSegments(
+  segments: EnrichedSegment[],
+  keyPrefix: string,
+  tooltipId: string,
+  insideButton = false
+): ReactNode[] {
   return segments.map((segment, index) => {
     const key = `${keyPrefix}-${index}`;
     if (segment.type === 'text') {
       return segment.text;
     }
 
+    const hasNestedTerm = segment.children.some((child) => child.type === 'term');
+    if (insideButton || hasNestedTerm) {
+      return (
+        <span
+          key={key}
+          data-terme={segment.rawTerme}
+          data-definition={segment.rawDefinition}
+          className="terme-annotation"
+        >
+          {renderSegments(segment.children, key, tooltipId, insideButton)}
+        </span>
+      );
+    }
+
     return (
-      <span
+      <button
+        type="button"
         key={key}
+        aria-describedby={tooltipId}
         data-terme={segment.rawTerme}
         data-definition={segment.rawDefinition}
-        className="terme-annotation"
+        className="terme-annotation inline p-0 m-0 border-0 bg-transparent font-inherit text-inherit align-baseline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xs"
       >
-        {renderSegments(segment.children, key)}
-      </span>
+        {renderSegments(segment.children, key, tooltipId, true)}
+      </button>
     );
   });
 }
@@ -83,6 +104,7 @@ export function EnrichedVerses({
   const activeElementRef = useRef<HTMLElement | null>(null);
   const pinnedRef = useRef(false);
   const [popover, setPopover] = useState<PopoverState | null>(null);
+  const tooltipId = useId();
 
   const setContainerNode = useCallback((node: HTMLElement | null) => {
     containerRef.current = node;
@@ -162,14 +184,53 @@ export function EnrichedVerses({
       }
     };
 
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      const el = target?.closest<HTMLElement>('[data-terme]');
+      if (el && container.contains(el)) {
+        show(el, false);
+      }
+    };
+
+    const onFocusOut = (event: FocusEvent) => {
+      const related = (event.relatedTarget as HTMLElement | null)?.closest<HTMLElement>(
+        '[data-terme]'
+      );
+      if (!related || !container.contains(related)) {
+        if (!pinnedRef.current) {
+          hide();
+        }
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const target = event.target as HTMLElement | null;
+      const el = target?.closest<HTMLElement>('[data-terme]');
+      if (el && container.contains(el)) {
+        event.preventDefault();
+        if (activeElementRef.current === el && pinnedRef.current) {
+          hide();
+        } else {
+          show(el, true);
+        }
+      }
+    };
+
     container.addEventListener('mouseover', onMouseOver);
     container.addEventListener('mouseout', onMouseOut);
     container.addEventListener('click', onClick);
+    container.addEventListener('focusin', onFocusIn);
+    container.addEventListener('focusout', onFocusOut);
+    container.addEventListener('keydown', onKeyDown);
 
     return () => {
       container.removeEventListener('mouseover', onMouseOver);
       container.removeEventListener('mouseout', onMouseOut);
       container.removeEventListener('click', onClick);
+      container.removeEventListener('focusin', onFocusIn);
+      container.removeEventListener('focusout', onFocusOut);
+      container.removeEventListener('keydown', onKeyDown);
     };
   }, [show, hide]);
 
@@ -216,7 +277,7 @@ export function EnrichedVerses({
         </span>
       )}
       <p className={cn('font-serif text-gray-800', verseClassName)}>
-        {renderSegments(segments, `v-${poem.id}-${index}`)}
+        {renderSegments(segments, `v-${poem.id}-${index}`, tooltipId)}
       </p>
     </div>
   ));
@@ -235,6 +296,7 @@ export function EnrichedVerses({
 
       {popover && (
         <div
+          id={tooltipId}
           role="tooltip"
           style={{
             position: 'fixed',

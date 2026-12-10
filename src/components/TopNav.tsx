@@ -10,6 +10,7 @@ import {
   PenLine,
   X,
 } from 'lucide-react';
+import type { GameId } from '../types/games';
 import type { AppMode } from '../types/poetry';
 import { cn } from '../lib/utils';
 
@@ -20,16 +21,9 @@ interface NavItem {
   icon: typeof PenLine;
 }
 
-const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
-  { mode: 'recite', label: 'Réciter', href: '#/reciter', icon: PenLine },
-  { mode: 'read', label: 'Lire', href: '#/lire', icon: BookOpen },
-  { mode: 'games', label: 'Jeux', href: '#/jeux', icon: Gamepad2 },
-  { mode: 'illustrators', label: 'Illustrateurs', href: '#/illustrateurs', icon: Palette },
-  { mode: 'blog', label: 'Blog', href: '#/blog', icon: Newspaper },
-];
-
 interface TopNavProps {
   mode: AppMode;
+  selectedGameId: GameId;
   versesCount: number;
   completedCount: number;
   totalFablesCount: number;
@@ -39,6 +33,7 @@ interface TopNavProps {
 
 export function TopNav({
   mode,
+  selectedGameId,
   versesCount,
   completedCount,
   totalFablesCount,
@@ -46,6 +41,14 @@ export function TopNav({
   onNavigate,
 }: TopNavProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const primaryNavItems: readonly NavItem[] = [
+    { mode: 'recite', label: 'Réciter', href: '#/reciter', icon: PenLine },
+    { mode: 'read', label: 'Lire', href: '#/lire', icon: BookOpen },
+    { mode: 'games', label: 'Jeux', href: `#/jeux/${selectedGameId}`, icon: Gamepad2 },
+    { mode: 'illustrators', label: 'Illustrateurs', href: '#/illustrateurs', icon: Palette },
+    { mode: 'blog', label: 'Blog', href: '#/blog', icon: Newspaper },
+  ];
 
   const handleLinkClick = (event: React.MouseEvent<HTMLAnchorElement>, targetMode: AppMode) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -70,7 +73,7 @@ export function TopNav({
           href="#/reciter"
           onClick={(event) => handleLinkClick(event, 'recite')}
           className="flex items-center gap-2.5 shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
-          aria-label="Fables de La Fontaine — Accueil Récitation"
+          aria-label="Les Fables de La Fontaine — Accueil Récitation"
         >
           <div className="relative" aria-hidden="true">
             <div className="w-9 h-9 bg-indigo-600 text-white rounded-lg shadow-xs flex items-center justify-center">
@@ -89,7 +92,7 @@ export function TopNav({
           aria-label="Navigation principale"
           className="hidden md:flex items-center gap-1"
         >
-          {PRIMARY_NAV_ITEMS.map(({ mode: itemMode, label, href, icon: Icon }) => {
+          {primaryNavItems.map(({ mode: itemMode, label, href, icon: Icon }) => {
             const isActive = mode === itemMode;
             return (
               <a
@@ -153,7 +156,7 @@ export function TopNav({
           aria-label="Navigation mobile"
           className="md:hidden border-t border-indigo-100 bg-white px-4 py-3 space-y-1 shadow-md"
         >
-          {PRIMARY_NAV_ITEMS.map(({ mode: itemMode, label, href, icon: Icon }) => {
+          {primaryNavItems.map(({ mode: itemMode, label, href, icon: Icon }) => {
             const isActive = mode === itemMode;
             return (
               <a
@@ -162,7 +165,7 @@ export function TopNav({
                 aria-current={isActive ? 'page' : undefined}
                 onClick={(event) => handleLinkClick(event, itemMode)}
                 className={cn(
-                  'flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors',
+                  'flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1',
                   isActive
                     ? 'bg-indigo-600 text-white shadow-xs'
                     : 'text-gray-700 hover:text-indigo-700 hover:bg-indigo-50/70'

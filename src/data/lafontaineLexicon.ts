@@ -7,9 +7,8 @@ import { normalizeText } from '../utils/validation';
  * Keys are normalized canonical words/expressions as found in the fables;
  * values are normalized STT variants to accept ONLY when the key appears in the target verse.
  */
-export const ARCHAIC_VARIANTS_BY_CANONICAL: Record<string, string[]> = {
+const ARCHAIC_VARIANTS_BY_CANONICAL: Record<string, string[]> = {
   lout: ['laout', 'l aout', 'lou', 'aout', 'out'],
-  out: ['aout', 'ou'],
   nenni: ['nest ni', 'n est ni', 'neni', 'ne nie', 'nany', 'nani'],
   encor: ['encore'],
   vermisseau: ['vernisso', 'vermisso', 'vermiceau', 'ver mis haut'],
@@ -29,8 +28,7 @@ export const ARCHAIC_VARIANTS_BY_CANONICAL: Record<string, string[]> = {
   deplaise: ['deplaises', 'de plaire'],
   saisit: ['saisi', 'saisis'],
   bise: ['bises', 'biz'],
-  chapon: ['chapons'],
-  ciron: ['sirons', 'ciron'],
+  ciron: ['sirons'],
 };
 
 const FRENCH_STOPWORDS = new Set([

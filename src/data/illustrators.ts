@@ -100,7 +100,7 @@ export const illustrators: Illustrator[] = [
       'le-rat-de-ville-et-le-rat-des-champs',
       'la-cigale-et-la-fourmi',
       'le-geai-pare-des-plumes-du-paon',
-      'la-grenouille-qui-se-veut-faire-aussi-grosse-que-le-buf',
+      'la-grenouille-qui-se-veut-faire-aussi-grosse-que-le-boeuf',
     ],
   },
   {
@@ -153,7 +153,7 @@ export const illustrators: Illustrator[] = [
     notableFableSlugs: [
       'le-lievre-et-la-tortue',
       'le-corbeau-et-le-renard',
-      'la-grenouille-qui-se-veut-faire-aussi-grosse-que-le-buf',
+      'la-grenouille-qui-se-veut-faire-aussi-grosse-que-le-boeuf',
       'le-loup-et-la-cigogne',
     ],
   },

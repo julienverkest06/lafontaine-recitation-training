@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { compareCharacters, normalizeText, validateLine, validateRecitation } from '../validation';
+import { compareCharacters, normalizeText, validateLine } from '../validation';
 
 describe('normalizeText', () => {
-  it('supprime la casse, les accents, la ponctuation et normalise les ligatures', () => {
+  it('supprime la casse, les accents, la ponctuation (droite et typographique) et normalise les ligatures', () => {
     expect(normalizeText('Maître Corbeau, sur un arbre perché,')).toBe(
       'maitre corbeau sur un arbre perche'
     );
     expect(normalizeText('Œuvre de cœur : « bonjour ! »')).toBe('oeuvre de coeur bonjour');
+    expect(normalizeText('“Bonjour” ‘ami’')).toBe('bonjour ami');
   });
 
-  it('normalise les espaces multiples', () => {
-    expect(normalizeText('  Tout   l’été  ;  ')).toBe('tout l’ete');
+  it('normalise les espaces multiples et apostrophes courbes', () => {
+    expect(normalizeText('  Tout   l’été  ;  ')).toBe('tout lete');
   });
 });
 
@@ -24,23 +25,14 @@ describe('validateLine', () => {
     ).toBe(true);
   });
 
-  it('valide la saisie oe pour une ligature œ', () => {
+  it('valide la saisie avec apostrophe courbe ou droite et ligature œ', () => {
     expect(validateLine('un boeuf', 'un bœuf')).toBe(true);
+    expect(validateLine('Tout l’été', "Tout l'été,")).toBe(true);
   });
 
   it('rejette un vers vide ou incomplet', () => {
     expect(validateLine('', '')).toBe(false);
     expect(validateLine('Maître Corbeau', 'Maître Corbeau, sur un arbre perché,')).toBe(false);
-  });
-});
-
-describe('validateRecitation', () => {
-  it('valide chaque vers indépendamment', () => {
-    const original = ['La Cigale, ayant chanté', "Tout l'été,"];
-    expect(validateRecitation(['la cigale ayant chante', 'tout'], original)).toEqual([
-      true,
-      false,
-    ]);
   });
 });
 
@@ -58,9 +50,22 @@ describe('compareCharacters', () => {
     ]);
   });
 
+  it('laisse les espaces et ponctuations non atteints en pending et valide la ponctuation finale une fois le vers saisi', () => {
+    const partial = compareCharacters('M', 'Maître Corbeau,');
+    expect(partial[0]).toBe('correct');
+    // L'espace entre Maître et Corbeau ainsi que la virgule finale restent pending
+    expect(partial[6]).toBe('pending');
+    expect(partial[14]).toBe('pending');
+
+    const full = compareCharacters('Maitre Corbeau', 'Maître Corbeau,');
+    expect(full.every((status) => status === 'correct')).toBe(true);
+  });
+
   it('tolère les accents et les ligatures en temps réel', () => {
     const statuses = compareCharacters('Maitre', 'Maître !');
-    expect(statuses.slice(0, 6)).toEqual([
+    expect(statuses).toEqual([
+      'correct',
+      'correct',
       'correct',
       'correct',
       'correct',

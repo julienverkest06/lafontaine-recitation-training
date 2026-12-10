@@ -1,12 +1,14 @@
+import { GAMES_CATALOG } from '../data/games';
 import type { GameHighScoreMap, GameId } from '../types/games';
-import type { ReaderPreferences, RecitedVersesMap } from '../types/poetry';
+import type { Poem, ReaderPreferences, RecitedVerse, RecitedVersesMap } from '../types/poetry';
 
 const VERSES_COUNT_KEY = 'recitedVerses';
 const RECITED_VERSES_KEY = 'recitedVersesDetails';
 const LAST_SELECTED_POEM_KEY = 'lastSelectedPoem';
-const HAS_VISITED_KEY = 'hasVisited';
 const READER_PREFERENCES_KEY = 'readerPreferences';
 const GAME_HIGH_SCORES_KEY = 'gameHighScores';
+
+const VALID_GAME_IDS = new Set<string>(GAMES_CATALOG.map((game) => game.id));
 
 const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
   showLineNumbers: true,
@@ -30,10 +32,14 @@ function safeSetItem(key: string, value: string): void {
   }
 }
 
+function isValidGameId(key: string): key is GameId {
+  return VALID_GAME_IDS.has(key);
+}
+
 export const getVersesCount = (): number => {
   const count = safeGetItem(VERSES_COUNT_KEY);
   const parsed = count ? Number.parseInt(count, 10) : 0;
-  return Number.isNaN(parsed) ? 0 : parsed;
+  return Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
 };
 
 export const incrementVersesCount = (amount: number = 1): number => {
@@ -49,30 +55,62 @@ export const getRecitedVerses = (): RecitedVersesMap => {
 
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return parsed as RecitedVersesMap;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {};
     }
-    return {};
+
+    const sanitized: RecitedVersesMap = {};
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+      const candidate = value as Partial<RecitedVerse>;
+      if (typeof candidate.poemTitle !== 'string' || !Array.isArray(candidate.lines)) continue;
+
+      const lines = candidate.lines.filter((line): line is string => typeof line === 'string');
+      const lineIndices = Array.isArray(candidate.lineIndices)
+        ? candidate.lineIndices.filter(
+            (idx): idx is number => typeof idx === 'number' && Number.isInteger(idx) && idx >= 0
+          )
+        : undefined;
+
+      sanitized[key] = lineIndices
+        ? { poemTitle: candidate.poemTitle, lines, lineIndices }
+        : { poemTitle: candidate.poemTitle, lines };
+    }
+    return sanitized;
   } catch {
     return {};
   }
 };
 
 export const addRecitedVerse = (
-  poemId: string,
+  poemId: number | string,
   poemTitle: string,
-  line: string
+  line: string,
+  lineIndex?: number
 ): RecitedVersesMap => {
+  const key = String(poemId);
   const verses = getRecitedVerses();
-  const existing = verses[poemId] ?? { poemTitle, lines: [] };
+  const existing = verses[key] ?? { poemTitle, lines: [] };
 
-  if (!existing.lines.includes(line)) {
+  const hasLine = existing.lines.includes(line);
+  const nextLines = hasLine ? existing.lines : [...existing.lines, line];
+
+  let nextLineIndices = existing.lineIndices;
+  let indexAdded = false;
+  if (typeof lineIndex === 'number' && Number.isInteger(lineIndex) && lineIndex >= 0) {
+    const currentIndices = existing.lineIndices ?? [];
+    if (!currentIndices.includes(lineIndex)) {
+      nextLineIndices = [...currentIndices, lineIndex].toSorted((a, b) => a - b);
+      indexAdded = true;
+    }
+  }
+
+  if (!hasLine || indexAdded) {
     const updated: RecitedVersesMap = {
       ...verses,
-      [poemId]: {
-        poemTitle,
-        lines: [...existing.lines, line],
-      },
+      [key]: nextLineIndices
+        ? { poemTitle, lines: nextLines, lineIndices: nextLineIndices }
+        : { poemTitle, lines: nextLines },
     };
     safeSetItem(RECITED_VERSES_KEY, JSON.stringify(updated));
     return updated;
@@ -81,9 +119,20 @@ export const addRecitedVerse = (
   return verses;
 };
 
+export const isPoemCompleted = (
+  poem: Pick<Poem, 'content'>,
+  entry: RecitedVerse | undefined
+): boolean => {
+  if (!entry || poem.content.length === 0) return false;
+  if (entry.lineIndices && entry.lineIndices.length >= poem.content.length) {
+    return true;
+  }
+  const uniqueExpected = new Set(poem.content).size;
+  return entry.lines.length >= uniqueExpected;
+};
+
 export const saveLastSelectedPoem = (poemId: number): void => {
   safeSetItem(LAST_SELECTED_POEM_KEY, poemId.toString());
-  safeSetItem(HAS_VISITED_KEY, 'true');
 };
 
 export const getLastSelectedPoem = (): number | null => {
@@ -91,10 +140,6 @@ export const getLastSelectedPoem = (): number | null => {
   if (!poemId) return null;
   const parsed = Number.parseInt(poemId, 10);
   return Number.isNaN(parsed) ? null : parsed;
-};
-
-export const hasVisitedBefore = (): boolean => {
-  return safeGetItem(HAS_VISITED_KEY) === 'true';
 };
 
 export const getReaderPreferences = (): ReaderPreferences => {
@@ -141,8 +186,13 @@ export const getGameHighScores = (): GameHighScoreMap => {
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       const result: GameHighScoreMap = {};
       for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-        if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
-          result[key as GameId] = Math.floor(value);
+        if (
+          isValidGameId(key) &&
+          typeof value === 'number' &&
+          Number.isFinite(value) &&
+          value >= 0
+        ) {
+          result[key] = Math.floor(value);
         }
       }
       return result;

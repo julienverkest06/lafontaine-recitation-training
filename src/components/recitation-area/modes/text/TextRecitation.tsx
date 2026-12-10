@@ -9,6 +9,7 @@ import { CompletionMessage } from '../../CompletionMessage';
 export function TextRecitation({
   poem,
   difficulty,
+  initialValidatedLines,
   onDifficultyChange,
   onValidation,
   onTextChange,
@@ -27,7 +28,7 @@ export function TextRecitation({
     getOpacity,
     VERSES_PER_SECTION,
     restart,
-  } = useRecitation({ poem, onValidation, onTextChange });
+  } = useRecitation({ poem, initialValidatedLines, onValidation, onTextChange });
 
   const isCompleted =
     state.correctCount === poem.content.length && state.correctCount > 0;
@@ -83,6 +84,11 @@ export function TextRecitation({
     return <CompletionMessage poemTitle={poem.title} versesCount={poem.content.length} />;
   }
 
+  const versePrompt =
+    state.currentLineIndex === 0
+      ? `Veuillez, cher ami, réciter le premier vers de la fable de Jean de La Fontaine : ${poem.title}…`
+      : `Continuez au vers ${state.currentLineIndex + 1} de la fable : ${poem.title}…`;
+
   return (
     <RecitationShell
       heading="Récitation écrite"
@@ -93,12 +99,12 @@ export function TextRecitation({
       onModeSwitch={onModeSwitch}
       onRestart={handleRestart}
       modeSwitchTitle="Passer en mode vocal"
-      modeSwitchIcon={<Mic className="w-4 h-4" />}
+      modeSwitchIcon={<Mic className="w-4 h-4" aria-hidden="true" />}
       modeSwitchTooltip={
         <div className="flex items-center gap-2">
           <span>Mode vocal</span>
           <span className="px-1.5 py-0.5 text-xs bg-yellow-500 text-black rounded-full">
-            Beta
+            Bêta
           </span>
         </div>
       }
@@ -116,7 +122,7 @@ export function TextRecitation({
           onChange={handleRecitationChange}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          placeholder={`Veuillez, cher ami, réciter le premier vers de la fable de Jean de La Fontaine : ${poem.title}...`}
+          placeholder={versePrompt}
           className="h-48 font-serif text-lg resize-none w-full pr-12"
           spellCheck={false}
           aria-label={`Zone de récitation pour ${poem.title}`}

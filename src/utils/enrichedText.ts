@@ -112,14 +112,21 @@ export function parseEnrichedVerse(verse: string): EnrichedSegment[] {
   return root;
 }
 
+function countTermNodes(segments: EnrichedSegment[]): number {
+  let count = 0;
+  for (const segment of segments) {
+    if (segment.type === 'term') {
+      count += 1 + countTermNodes(segment.children);
+    }
+  }
+  return count;
+}
+
 export function countEnrichedTerms(verses?: string[]): number {
   if (!verses || verses.length === 0) return 0;
   let count = 0;
   for (const verse of verses) {
-    const matches = verse.match(/data-terme\s*=/gi);
-    if (matches) {
-      count += matches.length;
-    }
+    count += countTermNodes(parseEnrichedVerse(verse));
   }
   return count;
 }

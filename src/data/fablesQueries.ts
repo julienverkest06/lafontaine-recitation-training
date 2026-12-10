@@ -1,10 +1,15 @@
 import type { Poem } from '../types/poetry';
 import { normalizeText } from '../utils/validation';
 
-export interface BookGroup {
+interface BookGroup {
   livre: number;
   poems: Poem[];
 }
+
+const LEGACY_SLUG_ALIASES: Record<string, string> = {
+  'la-grenouille-qui-se-veut-faire-aussi-grosse-que-le-buf':
+    'la-grenouille-qui-se-veut-faire-aussi-grosse-que-le-boeuf',
+};
 
 export function sortFablesByBookOrder(poems: Poem[]): Poem[] {
   return poems.toSorted((a, b) => {
@@ -83,7 +88,16 @@ export function searchFables(
 }
 
 export function findFableBySlug(poems: Poem[], slug: string): Poem | undefined {
-  return poems.find((poem) => poem.Slug === slug);
+  const canonicalSlug = LEGACY_SLUG_ALIASES[slug] ?? slug;
+  return poems.find((poem) => poem.slug === canonicalSlug);
+}
+
+export function formatFableNumber(number: number): string {
+  return number === 0 ? 'Dédicace' : `fable ${number}`;
+}
+
+export function formatFableReference(poem: Pick<Poem, 'livre' | 'number'>): string {
+  return `Livre ${toRomanNumeral(poem.livre)}, ${formatFableNumber(poem.number)}`;
 }
 
 export function toRomanNumeral(num: number): string {

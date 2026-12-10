@@ -43,15 +43,18 @@ describe('Rubrique Jeux — GamesHub et Le Corbeau et le Renard 3D', () => {
     fireEvent.click(screen.getByRole('button', { name: /Mettre en pause/i }));
     expect(screen.getByRole('heading', { name: 'Pause' })).toBeInTheDocument();
 
+    // Mode secours Canvas 2D correctement signalé quand WebGL2 est absent (jsdom)
+    expect(screen.getByRole('button', { name: /Mode secours Canvas 2D/i })).toBeInTheDocument();
+
     // Navigation shortcuts back to the fable
     fireEvent.click(screen.getByRole('button', { name: /Lire la fable/i }));
     expect(onReadPoem).toHaveBeenCalledWith(
-      expect.objectContaining({ Slug: 'le-corbeau-et-le-renard' })
+      expect.objectContaining({ slug: 'le-corbeau-et-le-renard' })
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Réciter/i }));
     expect(onStartRecitation).toHaveBeenCalledWith(
-      expect.objectContaining({ Slug: 'le-corbeau-et-le-renard' })
+      expect.objectContaining({ slug: 'le-corbeau-et-le-renard' })
     );
   });
 });

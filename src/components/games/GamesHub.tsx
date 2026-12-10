@@ -1,5 +1,7 @@
 import { Gamepad2, Trophy } from 'lucide-react';
-import { GAMES_CATALOG, type GameHighScoreMap, type GameId } from '../../types/games';
+import { findFableBySlug } from '../../data/fablesQueries';
+import { GAMES_CATALOG } from '../../data/games';
+import type { GameHighScoreMap, GameId } from '../../types/games';
 import type { Poem } from '../../types/poetry';
 import { cn } from '../../lib/utils';
 import { CorbeauRenardGame } from './CorbeauRenardGame';
@@ -23,12 +25,13 @@ export function GamesHub({
   onReadPoem,
   onStartRecitation,
 }: GamesHubProps) {
-  const corbeauPoem = poems.find((p) => p.Slug === 'le-corbeau-et-le-renard');
+  const activeGame =
+    GAMES_CATALOG.find((game) => game.id === selectedGameId) ?? GAMES_CATALOG[0];
+  const linkedPoem = activeGame ? findFableBySlug(poems, activeGame.fableSlug) : undefined;
 
   return (
     <div className="space-y-6">
-      {/* Games shelf selector (ready for more fable mini-games!) */}
-      <div className="bg-white/80 backdrop-blur-xs rounded-xl shadow-xs border border-indigo-100 p-4">
+      <div className="bg-white/85 backdrop-blur-xs rounded-lg shadow-md border border-indigo-100/80 p-4">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
             <Gamepad2 className="w-5 h-5 text-indigo-600" aria-hidden="true" />
@@ -36,12 +39,18 @@ export function GamesHub({
               Jeux des Fables
             </h2>
           </div>
-          <span className="text-xs text-gray-500">
-            {GAMES_CATALOG.length} {GAMES_CATALOG.length > 1 ? 'jeux disponibles' : 'jeu disponible'}
+          <span className="text-xs text-gray-500 tabular-nums">
+            {GAMES_CATALOG.length}{' '}
+            {GAMES_CATALOG.length > 1 ? 'jeux disponibles' : 'jeu disponible'}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div
+          className={cn(
+            'grid gap-3',
+            GAMES_CATALOG.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+          )}
+        >
           {GAMES_CATALOG.map((game) => {
             const isSelected = selectedGameId === game.id;
             const best = highScores[game.id] ?? 0;
@@ -52,7 +61,7 @@ export function GamesHub({
                 aria-label={`Sélectionner le jeu ${game.title}`}
                 onClick={() => onSelectGame(game.id)}
                 className={cn(
-                  'text-left p-3.5 rounded-xl border transition-all',
+                  'text-left p-3.5 rounded-lg border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
                   isSelected
                     ? 'bg-amber-50/90 border-amber-400 shadow-xs'
                     : 'bg-gray-50/80 hover:bg-gray-100 border-gray-200'
@@ -75,7 +84,7 @@ export function GamesHub({
                       {game.description}
                     </p>
                     {best > 0 && (
-                      <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700">
+                      <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 tabular-nums">
                         <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
                         Meilleur score : {best}
                       </div>
@@ -88,13 +97,12 @@ export function GamesHub({
         </div>
       </div>
 
-      {/* Active Game Stage */}
       {selectedGameId === 'corbeau-renard' && (
         <CorbeauRenardGame
           bestScore={highScores['corbeau-renard'] ?? 0}
           onHighScoreChange={(score) => onHighScoreChange('corbeau-renard', score)}
-          onOpenFableReader={corbeauPoem ? () => onReadPoem(corbeauPoem) : undefined}
-          onStartFableRecitation={corbeauPoem ? () => onStartRecitation(corbeauPoem) : undefined}
+          onOpenFableReader={linkedPoem ? () => onReadPoem(linkedPoem) : undefined}
+          onStartFableRecitation={linkedPoem ? () => onStartRecitation(linkedPoem) : undefined}
         />
       )}
     </div>

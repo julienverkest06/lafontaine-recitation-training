@@ -3,7 +3,7 @@ import type { EngineDebugLogEvent, VoiceTelemetry } from './types';
 export const TARGET_SAMPLE_RATE = 16000;
 export const DEFAULT_VAD_THRESHOLD = 0.006;
 
-export interface VadOptions {
+interface VadOptions {
   /** RMS amplitude threshold above which audio is considered speech (0..1). */
   energyThreshold?: number;
   /** Silence duration (ms) after speech before emitting the completed segment. */
@@ -78,7 +78,7 @@ export function downsampleTo16kHz(
 /**
  * Concatenates multiple Float32Array chunks into one contiguous buffer.
  */
-export function concatFloat32Arrays(chunks: Float32Array[]): Float32Array {
+function concatFloat32Arrays(chunks: Float32Array[]): Float32Array {
   const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
   const merged = new Float32Array(totalLength);
   let offset = 0;
@@ -216,7 +216,7 @@ class PcmCaptureProcessor extends AudioWorkletProcessor {
 registerProcessor('pcm-capture-processor', PcmCaptureProcessor);
 `;
 
-export interface RecorderCallbacks {
+interface RecorderCallbacks {
   onSegment: (pcm16k: Float32Array) => void;
   onVoiceActivity?: (isSpeech: boolean) => void;
   onTelemetry?: (telemetry: VoiceTelemetry) => void;

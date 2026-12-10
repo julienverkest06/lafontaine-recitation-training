@@ -4,40 +4,44 @@ Ce document décrit l'architecture de l'application **Les Fables de La Fontaine*
 
 ## Vue d'ensemble
 
-L'application est une **Single Page Application (SPA)** 100 % statique construite avec React 19, TypeScript, Vite 8 et Tailwind CSS v4. Les 32 fables (861 vers) sont embarquées dans `src/data/fables.ts`, et la progression comme les préférences de lecture sont sauvegardées localement dans `localStorage`.
+L'application est une **Single Page Application (SPA)** 100 % statique construite avec React 19, TypeScript 5.9, Vite 8 et Tailwind CSS v4. Les **36 fables (964 vers)** sont embarquées dans `src/data/fables.ts`, accompagnées de 6 portraits d'illustrateurs (`src/data/illustrators.ts`), de 4 articles éditoriaux (`src/data/blogPosts.ts`) et du catalogue des mini-jeux (`src/data/games.ts`). La progression, les préférences de lecture et les meilleurs scores sont sauvegardés localement dans `localStorage`.
 
 ```mermaid
 flowchart TD
-    App["App.tsx (état racine + routage hash)"]
-    SideMenu["side-menu/SideMenu"]
-    PoemList["PoemList (Réciter)"]
-    ReaderMenu["ReaderMenuSection (Lire)"]
-    RecitedList["RecitedVersesList"]
+    App["App.tsx (état racine + routage hash + historique)"]
+    TopNav["TopNav (barre horizontale + Progression)"]
+    Catalog["RecitationCatalogPage"]
     RecitationArea["recitation-area/RecitationArea"]
     RecitationShell["RecitationShell"]
     TextMode["TextRecitation"]
-    VoiceMode["VoiceRecitation"]
+    VoiceMode["VoiceRecitation + VoiceDebugPanel"]
     UseRecitation["useRecitation (hook)"]
     PoemDisplay["PoemDisplay"]
-    FableReader["reader/FableReader"]
+    FableReader["reader/FableReader + EnrichedVerses"]
     FableAnthology["reader/FableAnthology"]
-    Validation["utils/validation.ts"]
+    GamesHub["games/GamesHub + CorbeauRenardGame"]
+    Illustrators["pages/IllustratorsPage"]
+    Blog["pages/BlogPage"]
+    Progress["pages/ProgressPage + RecitedVersesList"]
+    Speech["services/speech (WebSpeech / Whisper Worker)"]
+    Validation["utils/validation + speechCleaner + phoneticAligner"]
     Queries["data/fablesQueries.ts"]
     Storage["utils/localStorage.ts"]
-    Data["data/fables.ts"]
+    Data["data/ (fables, games, illustrators, blogPosts)"]
 
     Data --> Queries
     Queries --> App
     Storage <--> App
-    App --> SideMenu
+    App --> TopNav
+    App --> Catalog
     App --> RecitationArea
     App --> PoemDisplay
     App --> FableReader
     App --> FableAnthology
-
-    SideMenu --> PoemList
-    SideMenu --> ReaderMenu
-    SideMenu --> RecitedList
+    App --> GamesHub
+    App --> Illustrators
+    App --> Blog
+    App --> Progress
 
     RecitationArea --> TextMode
     RecitationArea --> VoiceMode
@@ -45,6 +49,7 @@ flowchart TD
     VoiceMode --> RecitationShell
     TextMode --> UseRecitation
     VoiceMode --> UseRecitation
+    VoiceMode --> Speech
     UseRecitation --> Validation
     UseRecitation --> Storage
     PoemDisplay --> Validation
@@ -54,66 +59,63 @@ flowchart TD
 
 ### 1. Orchestration et routage (`src/App.tsx`)
 
-`App.tsx` coordonne les trois modes de l'application (`'recite'`, `'read'` et `'games'`) et synchronise l'état avec le hash d'URL (compatible GitHub Pages) :
+`App.tsx` coordonne les **6 modes** (`'recite' | 'read' | 'games' | 'illustrators' | 'blog' | 'progress'`) et synchronise l'état avec le hash d'URL via `history.pushState` (pour préserver les boutons Précédent/Suivant du navigateur avec `popstate` + `hashchange`) et `history.replaceState` (pour normaliser les URLs initiales ou slugs inconnus) :
 
-- `#/reciter/:slug` : mode entraînement sur la fable indiquée.
+- `#/reciter` : catalogue de récitation avec reprise éventuelle de la dernière fable en cours.
+- `#/reciter/:slug` : récitation active (conserve le mode texte/vocal et le paramètre `?debug=voice`).
 - `#/lire` : mode lecture intégrale en vue *Recueil complet*.
 - `#/lire/:slug` : mode lecture intégrale sur une fable précise.
-- `#/jeux` et `#/jeux/:gameId` : rubrique Jeux des Fables (premier jeu : *Le Corbeau et le Renard* en 3D).
+- `#/jeux` et `#/jeux/:gameId` : rubrique Jeux des Fables (`corbeau-renard`).
+- `#/illustrateurs` et `#/illustrateurs/:slug` : galerie et fiches des illustrateurs.
+- `#/blog` et `#/blog/:slug` : liste et articles du blog.
+- `#/progression` : bilan global, vers récités et fables maîtrisées.
 
-L'état est initialisé paresseusement sans `setState` synchrone dans un effet, et aucun événement global `window.CustomEvent` n'est utilisé entre composants.
+### 2. Navigation horizontale (`src/components/TopNav.tsx`)
 
-### 2. Menu latéral (`src/components/side-menu/`)
+Barre sticky en haut d'écran exposant les 5 rubriques principales (`Réciter`, `Lire`, `Jeux`, `Illustrateurs`, `Blog`), une pilule Progression (`#/progression`) et un tiroir mobile sous `md`. Pendant une séance de récitation active (`isFocused`), la barre s'estompe (`opacity-55`) et réapparaît au survol ou au focus clavier.
 
-- **`index.tsx` (`SideMenu`)** : panneau latéral responsive (`w-full max-w-sm sm:w-96`), épinglé par défaut sur grand écran (`>= 1024px`). L'état `isPinned` est remonté à `App.tsx` pour ajuster dynamiquement la marge du contenu principal (`lg:pl-[400px]`).
-- Quatre rubriques dépliables (`CollapsibleSection`) :
-  1. **📚 Récitez des fables** (`PoemList`) : recherche, tri (Recueil / Titre / Longueur) et indicateur de maîtrise.
-  2. **📖 Lire les fables** (`ReaderMenuSection`) : accès direct au recueil complet, filtres par Livre, recherche dans les titres et les vers, ouverture en lecture intégrale.
-  3. **🎮 Jeux** (`GamesMenuSection`) : accès aux mini-jeux inspirés des fables et affichage du meilleur score.
-  4. **✨ Vers récités** (`RecitedVersesList` + `Stats`) : historique détaillé par fable.
+### 3. Lecture intégrale & annotations (`src/components/reader/`)
 
-### 3. Lecture intégrale (`src/components/reader/`)
-
-- **`FableReader.tsx`** : affiche la totalité des vers d'une fable en continu, avec bouton direct *« S'entraîner sur cette fable »* et navigation Précédent / Suivant calculée par `getAdjacentFables`.
-- **`FableAnthology.tsx`** : affiche l'intégralité du recueil groupé par Livre (`groupFablesByBook`), avec filtrage par Livre et recherche plein texte dans les vers.
-- **`ReaderControls.tsx`** : bascule *Fable* / *Recueil complet*, affichage des numéros de vers et réglage de la taille de police (`sm` / `md` / `lg`).
+- **`FableReader.tsx`** : affiche tous les vers d'une fable en continu, le badge **Maîtrisée**, le bouton **« Réciter cette fable »** et la navigation Précédent / Suivant (`PrevNextNav` + `getAdjacentFables`).
+- **`FableAnthology.tsx`** : recueil complet groupé par Livre (`groupFablesByBook`), avec `BookFilterBar` et recherche plein texte dans les titres et les vers.
+- **`EnrichedVerses.tsx`** : parse sans `dangerouslySetInnerHTML` (`src/utils/enrichedText.ts`) les annotations `<span data-terme="..." data-definition="...">` en boutons accessibles au clavier et à la souris, avec infobulle flottante positionnée dynamiquement.
+- **`ReaderControls.tsx`** : bascule *Fable* / *Recueil complet*, numérotation des vers et réglage de taille (`sm` / `md` / `lg`).
 
 ### 4. Zone de récitation (`src/components/recitation-area/`)
 
-- **`common/RecitationShell.tsx`** : socle UI partagé entre les modes texte et vocal (en-tête, `Toolbar`, sélecteur de difficulté, barre de progression, liste de progression de la section et `ConfirmDialog` natif `<dialog>`).
-- **`common/useRecitation.ts`** : hook métier gérant le vers courant, la section (par blocs de `VERSES_PER_SECTION = 4`), la validation et l'enregistrement en `localStorage`. Le changement de fable réinitialise proprement l'état via `key={poem.id}`.
-- **`modes/text/TextRecitation.tsx`** & **`modes/voice/VoiceRecitation.tsx`** : implémentations spécialisées (saisie clavier et dictée Web Speech via `useVoiceRecognition.ts` à callback stabilisé).
+- **`common/RecitationShell.tsx`** : socle partagé (en-tête, `Toolbar`, sélecteur de difficulté, `ProgressBar` visible sur mobile et bureau, `VerseProgressList` et `ConfirmDialog` natif via `showModal()`).
+- **`common/useRecitation.ts`** : hook métier gérant le vers courant, la reprise (`initialValidatedLines`), les blocs de `VERSES_PER_SECTION = 4`, la validation et l'enregistrement des indices de vers en `localStorage`.
+- **`modes/text/TextRecitation.tsx`** & **`modes/voice/VoiceRecitation.tsx`** : modes texte et vocal (ce dernier intégrant le sélecteur Web Speech / Whisper Local, `useVoiceRecognition.ts` et `VoiceDebugPanel.tsx`). Le choix du mode (`text`/`voice`) est conservé dans `App.tsx` lors des allers-retours vers la lecture.
 
 ### 5. Affichage et niveaux de difficulté (`src/components/PoemDisplay.tsx`)
 
 Affiche les vers par tranches de 4 selon le niveau choisi :
-- **Facile** (`easy`) : texte complet avec coloration caractère par caractère (`correct` vert, `pending` gris, `incorrect` rouge).
-- **Moyen** (`medium`) : masque les mots en conservant leur initiale comme repère mnémotechnique.
-- **Difficile** (`hard`) : récitation pure de mémoire (les vers se révèlent au fur et à mesure de leur validation).
+- **Facile** (`easy`) : texte complet avec coloration caractère par caractère (`correct` vert, `pending` gris, `incorrect` rouge) ou mot à mot en dictée vocale.
+- **Moyen** (`medium`) : masque les mots en conservant leur initiale.
+- **Difficile** (`hard`) : récitation de mémoire (révélation progressive des vers validés).
 
 ### 6. Validation, traitement vocal & requêtes métier
 
-- **`src/utils/validation.ts`** : `normalizeText`, `validateLine`, `validateRecitation` et `compareCharacters` (retourne `CharMatchStatus[]` avec normalisation unifiée des accents, ponctuations et ligatures `œ`/`oe`, `æ`/`ae`).
-- **`src/utils/speechCleaner.ts`** : filtrage déterministe des disfluences orales (`euh`, `hum`, `ben`, etc. protégées contre les mots du vers cible), détection des auto-corrections / reprises (*« oh non je recommence, je me suis trompé »*), déduplication des faux départs et détection de la commande *« recommencer la fable »*.
-- **`src/utils/phoneticAligner.ts` & `src/data/lafontaineLexicon.ts`** : clé phonétique française (`toFrenchPhonetic`), table d'équivalences archaïques La Fontaine (*l'Oût*, *nenni*, *vermisseau*, *Ésope*, *gabelle*…), alignement glissant multi-vers, évaluation multi-hypothèses (`maxAlternatives = 3`) et générateur de glossaire (`extractFableGlossary` / `buildWhisperInitialPrompt`).
-- **`src/services/speech/`** : contrat `SpeechEngine` découplé de l'UI (implémentation `WebSpeechEngine` avec auto-reprise sur silence ; prêt pour `WhisperWebGPUEngine` sur la branche dédiée).
-- **`src/data/fablesQueries.ts`** : fonctions pures de tri (`sortFablesByBookOrder`), groupement par Livre (`groupFablesByBook`), navigation (`getAdjacentFables`), recherche plein texte (`searchFables`) et résolution de slug (`findFableBySlug`).
+- **`src/utils/validation.ts`** : `normalizeText`, `tokenizeNormalized`, `validateLine` et `compareCharacters` (normalisation unifiée des accents, ponctuations droites et typographiques `“”‘’`, et ligatures `œ`/`oe`, `æ`/`ae`).
+- **`src/utils/speechCleaner.ts`** : filtrage déterministe des disfluences orales (protégées par frontières de mots contre les mots du vers cible), détection des reprises (*« oh non je recommence »*), déduplication des faux départs et commande *« recommencer la fable »*.
+- **`src/utils/phoneticAligner.ts` & `src/data/lafontaineLexicon.ts`** : clé phonétique française (`toFrenchPhonetic`), table d'équivalences archaïques La Fontaine (*l'Oût*, *nenni*, *vermisseau*, *Ésope*, *gabelle*…), alignement glissant multi-vers et extracteur de glossaire (`extractFableGlossary`).
+- **`src/services/speech/` & `src/workers/whisper.worker.ts`** : contrat `SpeechEngine` partagé entre `WebSpeechEngine` (Web Speech API) et `WhisperWebGPUEngine` (Web Worker ONNX WebGPU/WASM + `AudioWorklet` + VAD RMS), avec protocole typé `WhisperWorkerRequest` / `WhisperWorkerResponse`.
+- **`src/data/fablesQueries.ts`** : `sortFablesByBookOrder`, `groupFablesByBook`, `getAdjacentFables`, `searchFables`, `findFableBySlug` (avec alias historique) et `formatFableReference` (gère la dédicace `number: 0`).
 
 ### 7. Persistance locale (`src/utils/localStorage.ts`)
 
-Toutes les lectures/écritures `localStorage` et appels `JSON.parse` sont protégés contre les données corrompues et la navigation privée :
+Toutes les lectures/écritures `localStorage` sont protégées contre le JSON corrompu, les schémas invalides et la navigation privée :
 
 | Clé | Rôle |
 | --- | --- |
 | `recitedVerses` | Compteur cumulé de vers validés |
-| `recitedVersesDetails` | Vers uniques validés par ID de fable (`RecitedVersesMap`) |
+| `recitedVersesDetails` | Vers et indices validés par ID de fable (`RecitedVersesMap` + `lineIndices` pour gérer les vers répétés comme *Le Coq et la Perle*) |
 | `lastSelectedPoem` | ID de la dernière fable consultée |
-| `hasVisited` | Statut de première visite |
 | `readerPreferences` | Préférences du mode Lecture (`showLineNumbers`, `fontSize`, `view`) |
-| `gameHighScores` | Meilleurs scores par mini-jeu (`GameHighScoreMap`) |
+| `gameHighScores` | Meilleurs scores validés contre `GAMES_CATALOG` (`GameHighScoreMap`) |
 
 ### 8. Rubrique Jeux & 3D HTML-in-Canvas (`src/components/games/`, `src/games/corbeau-renard/`)
 
-- **`GamesHub.tsx` & `CorbeauRenardGame.tsx`** : rubrique Jeux extensible présentant le premier jeu *Le Corbeau et le Renard* en 3D.
-- **`src/games/corbeau-renard/engine.ts`** : simulation physique pure (déplacement fluide de Maître Renard aux flèches `←`/`→`, mécanique de *Vanité du Corbeau* qui accélère progressivement la cadence et la vitesse de chute, flatterie active sur `↑`, bonus Fromage d'Or).
-- **`src/games/corbeau-renard/renderer.ts` & `htmlInCanvasBridge.ts`** : moteur 3D WebGL2 cel-shading à contours encrés inspiré des gravures de fables, couplé à l'API WICG **HTML-in-Canvas** (`<canvas layoutsubtree content="drawable">`, `texElementSubImage2D`/`texElementImage2D`, `onpaint`/`requestPaint`) avec pont de compatibilité WebGL2 transparent pour les navigateurs sans drapeau expérimental.
+- **`GamesHub.tsx` & `CorbeauRenardGame.tsx`** : hub branché sur `src/data/games.ts` (`GAMES_CATALOG`) présentant *Le Corbeau et le Renard* en 3D.
+- **`src/games/corbeau-renard/engine.ts`** : simulation physique pure (déplacement `←`/`→`, jauge de *Vanité du Corbeau* sur `VANITY_MAX = 260`, flatterie active sur `↑`, bonus Fromage d’Or).
+- **`src/games/corbeau-renard/renderer.ts` & `htmlInCanvasBridge.ts`** : moteur 3D WebGL2 cel-shading à contours encrés (avec libération complète des VAOs/VBOs dans `dispose()`), couplé à l'API WICG **HTML-in-Canvas**, un pont de compatibilité WebGL2 et un moteur de secours Canvas 2D (avec rendu des bulles et popups de score).

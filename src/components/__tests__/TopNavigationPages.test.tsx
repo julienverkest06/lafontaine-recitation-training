@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import App from '../../App';
 
@@ -7,6 +7,12 @@ describe('Navigation horizontale et pages distinctes', () => {
     window.localStorage.clear();
     window.history.replaceState(null, '', '#/');
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    window.localStorage.clear();
+    window.history.replaceState(null, '', '#/');
+    vi.restoreAllMocks();
   });
 
   it('affiche un menu horizontal en haut avec tous les liens de premier niveau cliquables', () => {
@@ -98,5 +104,17 @@ describe('Navigation horizontale et pages distinctes', () => {
     fireEvent.click(screen.getByRole('link', { name: /0 vers/i }));
     expect(window.location.hash).toBe('#/progression');
     expect(screen.getByRole('heading', { name: 'Ma progression' })).toBeInTheDocument();
+  });
+
+  it('alimente l’historique navigateur via pushState et affiche le recueil complet dans Lire', () => {
+    const pushStateSpy = vi.spyOn(window.history, 'pushState');
+    render(<App />);
+
+    const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
+    fireEvent.click(within(nav).getByRole('link', { name: 'Lire' }));
+
+    expect(pushStateSpy).toHaveBeenCalledWith(null, '', '#/lire');
+    expect(screen.getByRole('heading', { name: 'Recueil intégral des fables' })).toBeInTheDocument();
+    expect(screen.getByText(/Livre I, Dédicace|Dédicace \(1668\)/i)).toBeInTheDocument();
   });
 });

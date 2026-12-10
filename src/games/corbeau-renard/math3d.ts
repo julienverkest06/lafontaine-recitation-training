@@ -1,15 +1,6 @@
 export type Mat4 = Float32Array;
 export type Vec3 = readonly [number, number, number];
 
-export function mat4Identity(): Mat4 {
-  const out = new Float32Array(16);
-  out[0] = 1;
-  out[5] = 1;
-  out[10] = 1;
-  out[15] = 1;
-  return out;
-}
-
 export function mat4Multiply(a: Mat4, b: Mat4): Mat4 {
   const out = new Float32Array(16);
   for (let col = 0; col < 4; col++) {

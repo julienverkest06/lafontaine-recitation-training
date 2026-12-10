@@ -8,7 +8,7 @@ import {
 
 describe('lafontaineLexicon', () => {
   it('extrait un glossaire pertinent pour chaque fable du corpus', () => {
-    const cigale = fables.find((f) => f.Slug === 'la-cigale-et-la-fourmi')!;
+    const cigale = fables.find((f) => f.slug === 'la-cigale-et-la-fourmi')!;
     const glossary = extractFableGlossary(cigale);
 
     expect(glossary.length).toBeGreaterThan(0);
@@ -26,7 +26,7 @@ describe('lafontaineLexicon', () => {
   });
 
   it('construit un initial_prompt sans révéler les vers futurs non validés', () => {
-    const corbeau = fables.find((f) => f.Slug === 'le-corbeau-et-le-renard')!;
+    const corbeau = fables.find((f) => f.slug === 'le-corbeau-et-le-renard')!;
     const prompt = buildWhisperInitialPrompt(corbeau, [corbeau.content[0]]);
 
     expect(prompt).toContain('Jean de La Fontaine');
