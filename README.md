@@ -80,7 +80,7 @@ npm run preview
 │   ├── ROADMAP.md                 # Feuille de route & évolutions
 │   └── WHISPER_WEBGPU.md          # Architecture vocale locale Whisper WebGPU / WASM
 ├── e2e/                           # Tests end-to-end Playwright (jeux & récitation vocale)
-├── public/                        # Ressources statiques (favicon book.svg)
+├── public/                        # Ressources statiques (favicon.png)
 ├── src/
 │   ├── components/
 │   │   ├── games/                 # Hub Jeux & scène 3D CorbeauRenardGame

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Award,
   BookOpen,
-  Feather,
   Gamepad2,
   Menu,
   Newspaper,
@@ -13,6 +12,7 @@ import {
 import type { GameId } from '../types/games';
 import type { AppMode } from '../types/poetry';
 import { cn } from '../lib/utils';
+import logoUrl from '../assets/logo.png';
 
 interface NavItem {
   mode: AppMode;
@@ -75,14 +75,14 @@ export function TopNav({
           className="flex items-center gap-2.5 shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
           aria-label="Les Fables de La Fontaine — Accueil Récitation"
         >
-          <div className="relative" aria-hidden="true">
-            <div className="w-9 h-9 bg-indigo-600 text-white rounded-lg shadow-xs flex items-center justify-center">
-              <BookOpen className="w-4 h-4" />
-            </div>
-            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-amber-400 text-amber-950 rounded-full flex items-center justify-center shadow-xs">
-              <Feather className="w-2.5 h-2.5" />
-            </div>
-          </div>
+          <img
+            src={logoUrl}
+            alt=""
+            aria-hidden="true"
+            width={44}
+            height={44}
+            className="w-11 h-11 object-contain shrink-0"
+          />
           <span className="text-lg font-serif font-bold text-gray-900 tracking-tight">
             La Fontaine
           </span>
