@@ -86,7 +86,7 @@ export function TextRecitation({
 
   const versePrompt =
     state.currentLineIndex === 0
-      ? `Veuillez, cher ami, réciter le premier vers de la fable de Jean de La Fontaine : ${poem.title}…`
+      ? `Veuillez, cher ami, réciter le premier vers de la fable ${poem.title}`
       : `Continuez au vers ${state.currentLineIndex + 1} de la fable : ${poem.title}…`;
 
   return (

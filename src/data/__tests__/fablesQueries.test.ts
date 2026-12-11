@@ -16,7 +16,7 @@ import { illustrators } from '../illustrators';
 
 describe('fables dataset integrity', () => {
   it('ne contient aucune ligne vide ni espace en début/fin et synchronise content et enrichedContent', () => {
-    expect(fables.length).toBe(36);
+    expect(fables.length).toBe(37);
     const ids = new Set<number>();
     const slugs = new Set<string>();
 
@@ -49,6 +49,12 @@ describe('fables dataset integrity', () => {
       if (fable.livre === 12) expect(fable.year).toBe('1694');
     }
 
+    const mortMalheureux = findFableBySlug(fables, 'la-mort-et-le-malheureux');
+    const mortBucheron = findFableBySlug(fables, 'la-mort-et-le-bucheron');
+    expect(mortMalheureux?.livre).toBe(1);
+    expect(mortMalheureux?.number).toBe(15);
+    expect(mortMalheureux?.content).toHaveLength(15);
+
     const lievre = findFableBySlug(fables, 'le-lievre-et-la-tortue');
     expect(lievre?.livre).toBe(6);
     expect(lievre?.number).toBe(10);
@@ -59,6 +65,7 @@ describe('fables dataset integrity', () => {
     expect(fille?.number).toBe(5);
 
     const ordered = sortFablesByBookOrder(fables);
+    expect(ordered.indexOf(mortMalheureux!)).toBeLessThan(ordered.indexOf(mortBucheron!));
     expect(ordered.indexOf(heron!)).toBeLessThan(ordered.indexOf(fille!));
   });
 

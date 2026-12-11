@@ -16,6 +16,28 @@ describe('TextRecitation, PoemDisplay, RecitationCatalogPage & ProgressPage', ()
     vi.restoreAllMocks();
   });
 
+  it('affiche le placeholder attendu au premier vers dans le textarea', () => {
+    const poem = fables.find((f) => f.slug === 'le-corbeau-et-le-renard')!;
+
+    render(
+      <TextRecitation
+        poem={poem}
+        difficulty="easy"
+        onDifficultyChange={vi.fn()}
+        onValidation={vi.fn()}
+        onTextChange={vi.fn()}
+        onFocusChange={vi.fn()}
+        onModeSwitch={vi.fn()}
+      />
+    );
+
+    const textarea = screen.getByLabelText(`Zone de récitation pour ${poem.title}`);
+    expect(textarea).toHaveAttribute(
+      'placeholder',
+      `Veuillez, cher ami, réciter le premier vers de la fable ${poem.title}`
+    );
+  });
+
   it('valide les vers en saisie écrite (y compris apostrophes courbes) et reprend au bon vers', () => {
     const poem = fables.find((f) => f.slug === 'la-cigale-et-la-fourmi')!;
     const onValidation = vi.fn();
@@ -105,7 +127,7 @@ describe('TextRecitation, PoemDisplay, RecitationCatalogPage & ProgressPage', ()
       />
     );
 
-    expect(screen.getByText(/1 sur 36 fables maîtrisées · 18 vers récités/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 sur 37 fables maîtrisées · 18 vers récités/i)).toBeInTheDocument();
     expect(screen.getByText(poem.title)).toBeInTheDocument();
   });
 });
