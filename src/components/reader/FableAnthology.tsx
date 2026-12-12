@@ -11,6 +11,7 @@ import {
 import { BookFilterBar } from '../ui/BookFilterBar';
 import Card from '../ui/Card';
 import { EnrichedVerses } from './EnrichedVerses';
+import { FableCover } from './FableCover';
 import { ReaderControls } from './ReaderControls';
 
 interface FableAnthologyProps {
@@ -159,6 +160,8 @@ export function FableAnthology({
                         </button>
                       </div>
                     </div>
+
+                    <FableCover cover={poem.cover} title={poem.title} variant="compact" />
 
                     <EnrichedVerses
                       poem={poem}

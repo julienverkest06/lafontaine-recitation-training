@@ -10,6 +10,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 0,
     "sort": 0,
+    "cover": "covers/a-monseigneur-le-dauphin.png",
     "content": [
       "Je chante les héros dont Esope est le père,",
       "Troupe de qui l'histoire, encor que mensongère,",
@@ -56,6 +57,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 1,
     "sort": 1,
+    "cover": "covers/la-cigale-et-la-fourmi.png",
     "content": [
       "La Cigale, ayant chanté",
       "Tout l'été,",
@@ -114,6 +116,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 2,
     "sort": 2,
+    "cover": "covers/le-corbeau-et-le-renard.png",
     "content": [
       "Maître Corbeau, sur un arbre perché,",
       "Tenait en son bec un fromage.",
@@ -164,6 +167,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 3,
     "sort": 3,
+    "cover": "covers/la-grenouille-qui-se-veut-faire-aussi-grosse-que-le-boeuf.png",
     "content": [
       "Une Grenouille vit un Boeuf",
       "Qui lui sembla de belle taille.",
@@ -206,6 +210,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 4,
     "sort": 4,
+    "cover": "covers/les-deux-mulets.png",
     "content": [
       "Deux Mulets cheminaient, l'un d'avoine chargé,",
       "L'autre portant l'argent de la Gabelle.",
@@ -258,6 +263,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 5,
     "sort": 5,
+    "cover": "covers/le-loup-et-le-chien.png",
     "content": [
       "Un Loup n'avait que les os et la peau,",
       "Tant les chiens faisaient bonne garde.",
@@ -354,6 +360,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 9,
     "sort": 9,
+    "cover": "covers/le-rat-de-ville-et-le-rat-des-champs.png",
     "content": [
       "Autrefois le Rat de ville",
       "Invita le Rat des champs,",
@@ -424,6 +431,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 10,
     "sort": 10,
+    "cover": "covers/le-loup-et-lagneau.png",
     "content": [
       "La raison du plus fort est toujours la meilleure :",
       "Nous l'allons montrer tout à l'heure.",
@@ -496,6 +504,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 15,
     "sort": 15,
+    "cover": "covers/la-mort-et-le-malheureux.png",
     "content": [
       "Un malheureux appelait tous les jours",
       "La Mort à son secours.",
@@ -540,6 +549,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 16,
     "sort": 16,
+    "cover": "covers/la-mort-et-le-bucheron.png",
     "content": [
       "Un pauvre Bûcheron tout couvert de ramée,",
       "Sous le faix du fagot aussi bien que des ans",
@@ -594,6 +604,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 19,
     "sort": 19,
+    "cover": "covers/lenfant-et-le-maitre-decole.png",
     "content": [
       "Dans ce récit je prétends faire voir",
       "D'un certain sot la remontrance vaine.",
@@ -662,6 +673,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 20,
     "sort": 20,
+    "cover": "covers/le-coq-et-la-perle.png",
     "content": [
       "Un jour un Coq détourna",
       "Une Perle, qu'il donna",
@@ -1596,6 +1608,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 8,
     "sort": 8,
+    "cover": "covers/lhirondelle-et-les-petits-oiseaux.png",
     "content": [
       "Une Hirondelle en ses voyages",
       "Avait beaucoup appris. Quiconque a beaucoup vu",
@@ -1726,6 +1739,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 11,
     "sort": 11,
+    "cover": "covers/lhomme-et-son-image.png",
     "content": [
       "Un homme qui s'aimait sans avoir de rivaux",
       "Passait dans son esprit pour le plus beau du monde.",
@@ -1796,6 +1810,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 12,
     "sort": 12,
+    "cover": "covers/le-dragon-a-plusieurs-tetes-et-le-dragon-a-plusieurs-queues.png",
     "content": [
       "Un Envoyé du Grand Seigneur",
       "Préférait, dit l'Histoire, un jour chez l'Empereur,",
@@ -1866,6 +1881,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 13,
     "sort": 13,
+    "cover": "covers/les-voleurs-et-lane.png",
     "content": [
       "Pour un Ane enlevé deux Voleurs se battaient :",
       "L'un voulait le garder ; l'autre le voulait vendre.",
@@ -1908,6 +1924,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 14,
     "sort": 14,
+    "cover": "covers/simonide-preserve-par-les-dieux.png",
     "content": [
       "On ne peut trop louer trois sortes de personnes :",
       "Les Dieux, sa Maîtresse, et son Roi.",
@@ -2056,6 +2073,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 22,
     "sort": 22,
+    "cover": "covers/le-chene-et-le-roseau.png",
     "content": [
       "Le Chêne un jour dit au Roseau :",
       "\" Vous avez bien sujet d'accuser la Nature ;",
@@ -2134,6 +2152,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 21,
     "sort": 21,
+    "cover": "covers/les-frelons-et-les-mouches-a-miel.png",
     "content": [
       "À l'œuvre on connaît l'artisan.",
       "Quelques rayons de miel sans maître se trouvèrent :",
@@ -2224,6 +2243,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 6,
     "sort": 6,
+    "cover": "covers/la-genisse-la-chevre-et-la-brebis-en-societe-avec-le-lion.png",
     "content": [
       "La génisse, la chèvre et leur sœur la brebis,",
       "Avec un fier lion, seigneur du voisinage,",
@@ -2274,6 +2294,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 7,
     "sort": 7,
+    "cover": "covers/la-besace.png",
     "content": [
       "Jupiter dit un jour : \" Que tout ce qui respire",
       "S'en vienne comparaître aux pieds de ma grandeur :",
@@ -2358,6 +2379,7 @@ export const fables: Poem[] = [
     "livre": 1,
     "number": 17,
     "sort": 17,
+    "cover": "covers/lhomme-entre-deux-ages-et-ses-deux-maitresses.png",
     "content": [
       "Un homme de moyen âge,",
       "Et tirant sur le grison,",
@@ -2423,6 +2445,77 @@ export const fables: Poem[] = [
       "Je vécusse, et non à la mienne.",
       "Il n'est tête chauve qui tienne,",
       "Je vous suis obligé, Belles, de la leçon."
+    ]
+  },
+  {
+    "id": 306,
+    "slug": "le-renard-et-la-cigogne",
+    "title": "Le Renard et la Cigogne",
+    "author": "Jean de La Fontaine",
+    "year": "1668",
+    "livre": 1,
+    "number": 18,
+    "sort": 18,
+    "cover": "covers/le-renard-et-la-cigogne.png",
+    "content": [
+      "Compère le Renard se mit un jour en frais,",
+      "Et retint à dîner commère la Cigogne.",
+      "Le régal fût petit et sans beaucoup d'apprêts :",
+      "Le galant pour toute besogne,",
+      "Avait un brouet clair ; il vivait chichement.",
+      "Ce brouet fut par lui servi sur une assiette :",
+      "La Cigogne au long bec n'en put attraper miette ;",
+      "Et le drôle eut lapé le tout en un moment.",
+      "Pour se venger de cette tromperie,",
+      "À quelque temps de là, la Cigogne le prie.",
+      "\" Volontiers, lui dit-il ; car avec mes amis",
+      "Je ne fais point cérémonie. \"",
+      "A l'heure dite, il courut au logis",
+      "De la Cigogne son hôtesse ;",
+      "Loua très fort la politesse ;",
+      "Trouva le dîner cuit à point :",
+      "Bon appétit surtout ; Renards n'en manquent point.",
+      "Il se réjouissait à l'odeur de la viande",
+      "Mise en menus morceaux, et qu'il croyait friande.",
+      "On servit, pour l'embarrasser,",
+      "En un vase à long col et d'étroite embouchure.",
+      "Le bec de la Cigogne y pouvait bien passer ;",
+      "Mais le museau du sire était d'autre mesure.",
+      "Il lui fallut à jeun retourner au logis,",
+      "Honteux comme un Renard qu'une Poule aurait pris,",
+      "Serrant la queue, et portant bas l'oreille.",
+      "Trompeurs, c'est pour vous que j'écris :",
+      "Attendez-vous à la pareille."
+    ],
+    "enrichedContent": [
+      "<span data-terme=\"comp%C3%A8re\" data-definition=\"Camarade%2C%20associ%C3%A9%20%3B%20parfois%20avec%20une%20nuance%20de%20ruse%20ou%20de%20complicit%C3%A9.\">Compère</span> le Renard se mit un jour en frais,",
+      "Et retint à dîner <span data-terme=\"comm%C3%A8re\" data-definition=\"Femme%20avec%20qui%20l'on%20a%20des%20relations%20de%20voisinage%2C%20de%20familiarit%C3%A9%20%3B%20%C3%A9quivalent%20f%C3%A9minin%20de%20comp%C3%A8re.\">commère</span> la Cigogne.",
+      "Le régal fût petit et sans beaucoup d'<span data-terme=\"appr%C3%AAts\" data-definition=\"Pr%C3%A9paratifs%20(ici%2C%20pour%20un%20repas).\">apprêts</span> :",
+      "Le galant pour toute <span data-terme=\"besogne\" data-definition=\"Travail%2C%20t%C3%A2che.\">besogne</span>,",
+      "Avait un <span data-terme=\"brouet\" data-definition=\"Bouillon%20ou%20soupe%20claire%2C%20souvent%20peu%20nourrissante.\">brouet</span> clair ; il vivait <span data-terme=\"chichement\" data-definition=\"Pauvrement%2C%20avec%20parcimonie.\">chichement</span>.",
+      "Ce <span data-terme=\"brouet\" data-definition=\"Bouillon%20ou%20soupe%20claire%2C%20souvent%20peu%20nourrissante.\">brouet</span> fut par lui servi sur une assiette :",
+      "La Cigogne au long bec n'en put attraper miette ;",
+      "Et le <span data-terme=\"dr%C3%B4le\" data-definition=\"Personnage%20amusant%2C%20mais%20souvent%20un%20peu%20rus%C3%A9%20ou%20fripon.\">drôle</span> eut lapé le tout en un moment.",
+      "Pour se venger de cette tromperie,",
+      "À quelque temps de là, la Cigogne le prie.",
+      "\" Volontiers, lui dit-il ; car avec mes amis",
+      "Je ne fais point cérémonie. \"",
+      "A l'heure dite, il courut au logis",
+      "De la Cigogne son hôtesse ;",
+      "Loua très fort la politesse ;",
+      "Trouva le dîner cuit à point :",
+      "Bon appétit surtout ; Renards n'en manquent point.",
+      "Il se réjouissait à l'odeur de la viande",
+      "Mise en menus morceaux, et qu'il croyait <span data-terme=\"friande\" data-definition=\"App%C3%A9tissante%2C%20d%C3%A9licieuse.\">friande</span>.",
+      "On servit, pour l'embarrasser,",
+      "En un vase à long col et d'étroite embouchure.",
+      "Le bec de la Cigogne y pouvait bien passer ;",
+      "Mais le museau du <span data-terme=\"sire\" data-definition=\"Titre%20de%20respect%20(souvent%20ironique%20dans%20les%20fables)%20donn%C3%A9%20%C3%A0%20un%20animal%20personnifi%C3%A9.\">sire</span> était d'autre mesure.",
+      "Il lui fallut à jeun retourner au logis,",
+      "Honteux comme un Renard qu'une Poule aurait pris,",
+      "Serrant la queue, et portant bas l'oreille.",
+      "Trompeurs, c'est pour vous que j'écris :",
+      "Attendez-vous à la pareille."
     ]
   },
   {

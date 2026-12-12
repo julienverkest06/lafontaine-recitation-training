@@ -1,3 +1,5 @@
+import { existsSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { blogPosts } from '../blogPosts';
 import { fables } from '../fables';
@@ -16,7 +18,7 @@ import { illustrators } from '../illustrators';
 
 describe('fables dataset integrity', () => {
   it('ne contient aucune ligne vide ni espace en début/fin et synchronise content et enrichedContent', () => {
-    expect(fables.length).toBe(37);
+    expect(fables.length).toBe(38);
     const ids = new Set<number>();
     const slugs = new Set<string>();
 
@@ -67,6 +69,28 @@ describe('fables dataset integrity', () => {
     const ordered = sortFablesByBookOrder(fables);
     expect(ordered.indexOf(mortMalheureux!)).toBeLessThan(ordered.indexOf(mortBucheron!));
     expect(ordered.indexOf(heron!)).toBeLessThan(ordered.indexOf(fille!));
+
+    const renardCigogne = findFableBySlug(fables, 'le-renard-et-la-cigogne');
+    const hommeDeuxAges = findFableBySlug(fables, 'lhomme-entre-deux-ages-et-ses-deux-maitresses');
+    const enfantMaitre = findFableBySlug(fables, 'lenfant-et-le-maitre-decole');
+    expect(renardCigogne?.livre).toBe(1);
+    expect(renardCigogne?.number).toBe(18);
+    expect(renardCigogne?.content).toHaveLength(28);
+    expect(ordered.indexOf(hommeDeuxAges!)).toBeLessThan(ordered.indexOf(renardCigogne!));
+    expect(ordered.indexOf(renardCigogne!)).toBeLessThan(ordered.indexOf(enfantMaitre!));
+  });
+
+  it('fournit une couverture existante pour chaque fable du Livre I', () => {
+    const book1 = fables.filter((fable) => fable.livre === 1);
+    expect(book1).toHaveLength(23);
+
+    const publicDir = resolve(process.cwd(), 'public');
+    for (const fable of book1) {
+      expect(fable.cover, `couverture manquante pour ${fable.slug}`).toBe(`covers/${fable.slug}.png`);
+      const filePath = resolve(publicDir, fable.cover!);
+      expect(existsSync(filePath), `fichier manquant: ${filePath}`).toBe(true);
+      expect(statSync(filePath).size).toBeGreaterThan(0);
+    }
   });
 
   it('résout tous les slugs référencés par le blog, les illustrateurs et les jeux', () => {

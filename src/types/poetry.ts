@@ -17,6 +17,8 @@ export interface Poem {
   livre: number;
   number: number;
   sort: number;
+  /** Path relative to `public/` (e.g. `covers/le-renard-et-la-cigogne.jpg`). Resolve with `${import.meta.env.BASE_URL}${poem.cover}` for non-root Vite `base`. */
+  cover?: string;
 }
 
 export interface PoemDisplayProps {

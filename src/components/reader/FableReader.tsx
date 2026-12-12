@@ -10,6 +10,7 @@ import { countEnrichedTerms } from '../../utils/enrichedText';
 import Card from '../ui/Card';
 import { PrevNextNav } from '../ui/PrevNextNav';
 import { EnrichedVerses } from './EnrichedVerses';
+import { FableCover } from './FableCover';
 import { ReaderControls } from './ReaderControls';
 
 interface FableReaderProps {
@@ -104,6 +105,8 @@ export function FableReader({
             </div>
           </div>
         </div>
+
+        <FableCover cover={poem.cover} title={poem.title} variant="featured" />
 
         <EnrichedVerses
           poem={poem}

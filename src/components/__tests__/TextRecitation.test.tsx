@@ -127,7 +127,9 @@ describe('TextRecitation, PoemDisplay, RecitationCatalogPage & ProgressPage', ()
       />
     );
 
-    expect(screen.getByText(/1 sur 37 fables maîtrisées · 18 vers récités/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`1 sur ${fables.length} fables maîtrisées · 18 vers récités`, 'i'))
+    ).toBeInTheDocument();
     expect(screen.getByText(poem.title)).toBeInTheDocument();
   });
 });
