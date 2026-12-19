@@ -36,7 +36,7 @@ export function BookHeading({ livre, fableCount }: BookHeadingProps) {
             loading="lazy"
             decoding="async"
             onError={() => setFailedUrl(resolvedUrl)}
-            className="h-32 sm:h-40 w-auto max-w-full object-contain select-none"
+            className="theme-book-img h-32 sm:h-40 w-auto max-w-full object-contain select-none"
           />
         </h3>
       ) : (
@@ -58,11 +58,11 @@ export function BookHeading({ livre, fableCount }: BookHeadingProps) {
       )}
 
       <div className="flex items-center justify-center gap-3 w-full max-w-xs">
-        <span className="h-px flex-1 bg-indigo-200/80" aria-hidden="true" />
-        <span className="text-xs text-indigo-700 bg-white/80 border border-indigo-100 px-2.5 py-0.5 rounded-full font-medium tabular-nums">
+        <span className="h-px flex-1 bg-ornament/80" aria-hidden="true" />
+        <span className="text-xs text-accent-700 bg-surface/85 border border-ornament/70 px-2.5 py-0.5 rounded-full font-medium tabular-nums">
           {fableCount} fable{fableCount > 1 ? 's' : ''}
         </span>
-        <span className="h-px flex-1 bg-indigo-200/80" aria-hidden="true" />
+        <span className="h-px flex-1 bg-ornament/80" aria-hidden="true" />
       </div>
     </div>
   );

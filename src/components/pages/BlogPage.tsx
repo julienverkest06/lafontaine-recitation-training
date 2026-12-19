@@ -71,13 +71,13 @@ export function BlogPage({
 
   return (
     <div className="space-y-6">
-      <Card className="w-full border border-indigo-100/80">
+      <Card className="w-full border border-accent-100/80">
         <div className="flex flex-col gap-5">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-gray-900">
+            <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-ink-strong">
               Blog &amp; Carnets de lecture
             </h2>
-            <p className="text-sm text-gray-600 mt-1.5 max-w-2xl leading-relaxed">
+            <p className="text-sm text-ink-body mt-1.5 max-w-2xl leading-relaxed">
               Conseils de mémorisation, repères sur la langue du XVIIe siècle et regards sur l’art
               poétique de Jean de La Fontaine.
             </p>
@@ -92,10 +92,10 @@ export function BlogPage({
               onClick={() => setSelectedCategory(null)}
               aria-pressed={selectedCategory === null}
               className={cn(
-                'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500',
                 selectedCategory === null
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-accent-600 text-on-accent'
+                  : 'bg-surface-subtle text-ink-secondary hover:bg-surface-hover'
               )}
             >
               Tous les articles ({blogPosts.length})
@@ -107,10 +107,10 @@ export function BlogPage({
                 onClick={() => setSelectedCategory(category)}
                 aria-pressed={selectedCategory === category}
                 className={cn(
-                  'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                  'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500',
                   selectedCategory === category
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-accent-600 text-on-accent'
+                    : 'bg-surface-subtle text-ink-secondary hover:bg-surface-hover'
                 )}
               >
                 {category}
@@ -120,17 +120,17 @@ export function BlogPage({
         </div>
       </Card>
 
-      <Card className="w-full border border-indigo-100/80 p-0 overflow-hidden">
-        <ul className="divide-y divide-gray-100">
+      <Card className="w-full border border-accent-100/80 p-0 overflow-hidden">
+        <ul className="divide-y divide-line-subtle">
           {filtered.map((post) => (
             <li key={post.slug}>
               <button
                 type="button"
                 onClick={() => onSelectPost(post.slug)}
-                className="w-full text-left p-5 sm:p-6 hover:bg-indigo-50/40 transition-colors group"
+                className="w-full text-left p-5 sm:p-6 hover:bg-accent-50/40 transition-colors group"
               >
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                  <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-medium">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
+                  <span className="px-2.5 py-0.5 rounded-full bg-accent-50 text-accent-800 font-medium">
                     {post.category}
                   </span>
                   <span className="tabular-nums">{formatFrenchDate(post.publishedAt)}</span>
@@ -140,15 +140,15 @@ export function BlogPage({
                   </span>
                 </div>
 
-                <h3 className="font-serif text-xl font-semibold text-gray-900 mt-2.5">
+                <h3 className="font-serif text-xl font-semibold text-ink-strong mt-2.5">
                   {post.title}
                 </h3>
 
-                <p className="text-sm text-gray-600 mt-1.5 leading-relaxed max-w-3xl">
+                <p className="text-sm text-ink-body mt-1.5 leading-relaxed max-w-3xl">
                   {post.excerpt}
                 </p>
 
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 group-hover:text-indigo-800 mt-3">
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-600 group-hover:text-accent-800 mt-3">
                   Lire l’article
                   <ArrowRight
                     className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
@@ -190,23 +190,23 @@ function BlogArticleView({
     .filter((poem): poem is Poem => poem !== undefined);
 
   return (
-    <Card className="w-full border border-indigo-100/80">
-      <div className="pb-6 mb-6 border-b border-gray-100 space-y-4">
+    <Card className="w-full border border-accent-100/80">
+      <div className="pb-6 mb-6 border-b border-line-subtle space-y-4">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 hover:text-indigo-900 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-700 hover:text-accent-900 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Tous les articles
         </button>
 
         <div>
-          <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-gray-900 leading-tight">
+          <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-ink-strong leading-tight">
             {post.title}
           </h2>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 mt-2.5">
-            <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-medium">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted mt-2.5">
+            <span className="px-2.5 py-0.5 rounded-full bg-accent-50 text-accent-800 font-medium">
               {post.category}
             </span>
             <span className="tabular-nums">{formatFrenchDate(post.publishedAt)}</span>
@@ -219,22 +219,22 @@ function BlogArticleView({
       </div>
 
       <article className="max-w-3xl space-y-7">
-        <p className="font-serif text-lg text-gray-700 leading-relaxed">{post.excerpt}</p>
+        <p className="font-serif text-lg text-ink-secondary leading-relaxed">{post.excerpt}</p>
 
         {post.sections.map((section, index) => (
           <section key={index} className="space-y-3">
-            <h3 className="font-serif text-xl font-semibold text-gray-900">{section.heading}</h3>
+            <h3 className="font-serif text-xl font-semibold text-ink-strong">{section.heading}</h3>
             {section.paragraphs.map((paragraph, pIndex) => (
-              <p key={pIndex} className="text-base text-gray-700 leading-relaxed">
+              <p key={pIndex} className="text-base text-ink-secondary leading-relaxed">
                 {paragraph}
               </p>
             ))}
             {section.quote && (
-              <blockquote className="my-4 p-4 rounded-lg bg-indigo-50/50 border border-indigo-100">
-                <p className="font-serif italic text-lg text-indigo-950 leading-relaxed">
+              <blockquote className="my-4 p-4 rounded-lg bg-accent-50/60 border border-ornament/60">
+                <p className="font-serif italic text-lg text-accent-950 leading-relaxed">
                   « {section.quote.text} »
                 </p>
-                <footer className="text-xs text-indigo-800/80 mt-1.5">
+                <footer className="text-xs text-accent-800/80 mt-1.5">
                   — {section.quote.source}
                 </footer>
               </blockquote>

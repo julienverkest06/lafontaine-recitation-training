@@ -6,12 +6,14 @@ import {
   getLastSelectedPoem,
   getReaderPreferences,
   getRecitedVerses,
+  getTheme,
   getVersesCount,
   incrementVersesCount,
   isPoemCompleted,
   saveGameHighScore,
   saveLastSelectedPoem,
   saveReaderPreferences,
+  saveTheme,
 } from '../localStorage';
 
 describe('localStorage utils', () => {
@@ -96,5 +98,19 @@ describe('localStorage utils', () => {
     // Un score inférieur n'écrase pas le record
     expect(saveGameHighScore('corbeau-renard', 80)).toEqual({ 'corbeau-renard': 120 });
     expect(saveGameHighScore('corbeau-renard', 250)).toEqual({ 'corbeau-renard': 250 });
+  });
+
+  it('sauvegarde et valide le thème graphique avec repli sur le thème par défaut', () => {
+    expect(getTheme()).toBe('bibliotheque');
+
+    saveTheme('versailles-vimar');
+    expect(getTheme()).toBe('versailles-vimar');
+    expect(localStorage.getItem('appTheme')).toBe('versailles-vimar');
+
+    localStorage.setItem('appTheme', 'theme-inconnu');
+    expect(getTheme()).toBe('bibliotheque');
+
+    saveTheme('bibliotheque');
+    expect(getTheme()).toBe('bibliotheque');
   });
 });

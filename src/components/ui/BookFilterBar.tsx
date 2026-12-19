@@ -18,10 +18,10 @@ export function BookFilterBar({ books, selectedBook, onSelectBook }: BookFilterB
         onClick={() => onSelectBook(null)}
         aria-pressed={selectedBook === null}
         className={cn(
-          'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1',
+          'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-1',
           selectedBook === null
-            ? 'bg-indigo-600 text-white'
-            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            ? 'bg-accent-600 text-on-accent'
+            : 'bg-surface-subtle text-ink-secondary hover:bg-surface-hover'
         )}
       >
         Tous les livres
@@ -33,10 +33,10 @@ export function BookFilterBar({ books, selectedBook, onSelectBook }: BookFilterB
           onClick={() => onSelectBook(book)}
           aria-pressed={selectedBook === book}
           className={cn(
-            'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1',
+            'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-1',
             selectedBook === book
-              ? 'bg-indigo-600 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ? 'bg-accent-600 text-on-accent'
+              : 'bg-surface-subtle text-ink-secondary hover:bg-surface-hover'
           )}
         >
           Livre {toRomanNumeral(book)}

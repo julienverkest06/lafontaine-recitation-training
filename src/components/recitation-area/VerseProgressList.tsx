@@ -14,7 +14,7 @@ export function VerseProgressList({
   getOpacity,
 }: VerseProgressListProps) {
   return (
-    <div id="progressRecitation" className="hidden md:block w-64 bg-gray-50 rounded-lg p-4">
+    <div id="progressRecitation" className="hidden md:block w-64 bg-surface-muted rounded-lg p-4 border border-line/60">
       <div className="space-y-2">
         {validatedLines.map((isCorrect, index) => (
           <VerseProgress

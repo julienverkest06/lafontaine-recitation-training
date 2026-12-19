@@ -781,7 +781,7 @@ export function CorbeauRenardGame({
             <button
               type="button"
               onClick={onOpenFableReader}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-accent-800 bg-accent-50 hover:bg-accent-100 border border-accent-200 transition-colors"
             >
               <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
               Lire la fable
@@ -791,7 +791,7 @@ export function CorbeauRenardGame({
             <button
               type="button"
               onClick={onStartFableRecitation}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-accent-800 bg-accent-50 hover:bg-accent-100 border border-accent-200 transition-colors"
             >
               <PenLine className="w-3.5 h-3.5" aria-hidden="true" />
               Réciter

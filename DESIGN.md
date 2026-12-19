@@ -28,6 +28,20 @@ colors:
   encre-corps: "#4b5563"
   encre-discrete: "#6b7280"
   encre-attente: "#6b7280"
+  # Thème alternatif — Versailles · Vimar (data-theme="versailles-vimar")
+  vimar-velin: "#fcf8f0"
+  vimar-verge: "#f2ead9"
+  vimar-bleu-royal: "#223d69"
+  vimar-bleu-profond: "#182d50"
+  vimar-or-fin: "#b8892a"
+  vimar-filet-or: "#c29b48"
+  vimar-bosquet: "#1f5a38"
+  vimar-bosquet-lavis: "#edf4ef"
+  vimar-ocre-bougie: "#9a5a0a"
+  vimar-carmin-sceau: "#9e1c22"
+  vimar-encre-sepia: "#1d1a16"
+  vimar-encre-vers: "#241f19"
+  vimar-encre-discrete: "#655947"
 typography:
   display:
     fontFamily: "Cormorant Garamond, Georgia, serif"
@@ -35,6 +49,12 @@ typography:
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "0.04em"
+  display-versailles:
+    fontFamily: "Cinzel, Cormorant Garamond, Georgia, serif"
+    fontSize: "clamp(1.5rem, 2.75vw, 2.25rem)"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "0.08em"
   headline:
     fontFamily: "Lora, Georgia, Cambria, Times New Roman, Times, serif"
     fontSize: "1.875rem"
@@ -48,6 +68,11 @@ typography:
   verse:
     fontFamily: "Lora, Georgia, Cambria, Times New Roman, Times, serif"
     fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  verse-versailles:
+    fontFamily: "EB Garamond, Lora, Georgia, Cambria, Times New Roman, Times, serif"
+    fontSize: "1.07em"
     fontWeight: 400
     lineHeight: 1.625
   body:
@@ -140,6 +165,30 @@ Deux îlots thématiques assument un registre visuel dédié sans contaminer les
 - la **scène 3D gravée** du mini-jeu *Le Corbeau et le Renard* (palette parchemin/encre de gravure `#f7eed4` / `#1f1610` / `#a62e1c`) ;
 - la **console de diagnostic vocal** (`VoiceDebugPanel`, surface technique sombre `bg-slate-950`, uniquement ouverte à la demande ou via `?debug=voice`).
 
+### Thèmes configurables (`localStorage`)
+
+L'application propose deux thèmes complets sélectionnables depuis `Footer` (`ThemeSwitcher`), persistés sous la clé `localStorage` `appTheme` (`src/data/themes.ts`) et appliqués via `data-theme` sur `<html>` dès le chargement initial dans `index.html` (avant le premier rendu) :
+
+- **Bibliothèque éclairée** (`bibliotheque`, thème par défaut) : papier blanc, encre indigo, *Cormorant Garamond* / *Lora* / *Inter*.
+- **Versailles · Vimar** (`versailles-vimar`) : inspiration Grand Siècle / Versailles et édition illustrée des *Fables* d'Auguste Vimar (Alfred Mame, 1897).
+
+Tous les composants (hors les deux îlots ci-dessus) consomment des jetons CSS sémantiques Tailwind v4 (`@theme inline` dans `src/index.css` adossés aux variables `--theme-*`) : `accent-*`, `on-accent`, `surface*`, `line*`, `ornament`, `gold-*`, `ink-*`, `success-*`, `warning-*`, `danger-*` et `tooltip-*`.
+
+## Thème alternatif : Versailles · Vimar
+
+- **Palette** :
+  - *Vélin crème* (`#fcf8f0`, `.theme-card`) et *papier vergé* (`#f2ead9`, `.background-overlay`) orné d'un discret motif losange de parterre versaillais en SVG.
+  - *Bleu royal de Versailles* (`#223d69`, survol `#182d50`, texte inverse `#fcf8ef`) pour les actions primaires, la navigation active et le frontispice.
+  - *Or fin* (`#b8892a` / `#c29b48`) pour les filets doubles, les tranches dorées de l'en-tête et du pied de page, les fleurons d'angle des feuillets (`::before`), la règle double du frontispice et le soulignement pointillé des termes XVIIe (`#9b7320`).
+  - Retour pédagogique harmonisé : *Vert bosquet* (`#1f5a38` / fond `#edf4ef`), *Ocre bougie* (`#9a5a0a` / `#fbf3df`) et *Carmin sceau royal* (`#9e1c22` / `#f9ecec`).
+  - Hiérarchie d'encre sépia-charbon (`#1d1a16` → `#655947`, contraste AA/AAA vérifié sur `#fcf8f0`).
+- **Typographie** : `Cinzel` en capitales espacées (`0.08em`) pour `.bookplate-title` et `.bookplate-chapter-title`, `EB Garamond` (légèrement rehaussé à `1.07em` sur `.theme-verse-text`) pour tous les vers, titres et contenus éditoriaux, `Inter` conservée pour les contrôles d'interface.
+- **Traitement graphique & matières** :
+  - Feuillets *in-quarto* à coins francs (`3px`), bordure `#c29b48`, filet intérieur doré et fleurons d'angle.
+  - Gravures noir et blanc (`FableCover`), bandeaux animaliers (`BookHeading`) et logo fondus dans le vélin crème via `mix-blend-mode: multiply` et légère teinte sépia/bleue ; les gravures reçoivent un passe-partout à filet doré.
+  - Vers validé (`.theme-validated-verse`) en cartouche *Vert bosquet* à bordure intégrale (`1px solid #8eb89d` + filet interne) plutôt qu'en barre latérale épaisse.
+  - Barre de défilement teintée (`scrollbar-color: #bfa05a #ede4d0`).
+
 ## Colors
 
 ### Primary
@@ -207,6 +256,8 @@ Deux îlots thématiques assument un registre visuel dédié sans contaminer les
 - Assurer la navigation clavier complète (anneaux `focus-visible:ring-2`, `<dialog>` modal natif, termes `[data-terme]` focusables).
 
 ### Don't
-- Ne pas réintroduire de texte en dégradé (`bg-clip-text`) ni de palettes parchemin/sombres en dehors des deux îlots dédiés (scène 3D du jeu et console de diagnostic vocal).
+- **Ne pas introduire de textures parchemin ni de palettes sombres dans le thème par défaut** (*Bibliothèque éclairée*) ; les matières vélin/or fin appartiennent au thème dédié `versailles-vimar`, et les palettes gravure/console restent confinées aux deux îlots dédiés.
+- **Ne pas réintroduire de texte en dégradé (`bg-clip-text`)**.
 - Ne pas empiler d'ombres fortes sur des sous-blocs à l'intérieur d'une carte déjà élevée.
-- Ne pas utiliser l'*Encre Indigo* en grand aplat de fond derrière des vers (**The Quiet Ink Rule**).
+- Ne pas utiliser l'accent primaire (*Encre Indigo* ou *Bleu royal*) en grand aplat de fond derrière des vers (**The Quiet Ink Rule**).
+- Ne pas coder en dur des classes de couleur de palette (`indigo-*`, `gray-*`, `green-*`, `amber-*`, `red-*`) dans les composants hors îlots dédiés : toujours passer par les jetons sémantiques `--theme-*`.

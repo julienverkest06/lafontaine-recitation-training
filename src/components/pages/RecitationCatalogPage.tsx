@@ -82,15 +82,15 @@ export function RecitationCatalogPage({
   return (
     <div className="space-y-6">
       {lastPoem && (
-        <Card className="w-full border border-indigo-200/80 bg-indigo-50/40">
+        <Card className="w-full border border-accent-200/80 bg-accent-50/40">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="min-w-0">
-              <h2 className="font-serif text-lg font-semibold text-gray-900">
+              <h2 className="font-serif text-lg font-semibold text-ink-strong">
                 {canResumeLastPoem
                   ? `Reprendre : ${lastPoem.title}`
                   : `Dernière fable : ${lastPoem.title}`}
               </h2>
-              <p className="text-sm text-indigo-900/80 mt-0.5 tabular-nums">
+              <p className="text-sm text-accent-900/80 mt-0.5 tabular-nums">
                 Livre {toRomanNumeral(lastPoem.livre)} · {lastPoem.content.length} vers
                 {canResumeLastPoem
                   ? ` · ${lastPoemRecitedCount} vers récité${lastPoemRecitedCount > 1 ? 's' : ''}`
@@ -103,15 +103,15 @@ export function RecitationCatalogPage({
               <button
                 type="button"
                 onClick={() => onReadPoem(lastPoem)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-gray-700 bg-white hover:bg-indigo-50/60 border border-gray-200 hover:border-indigo-300 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-ink-secondary bg-surface hover:bg-accent-50/60 border border-line hover:border-accent-300 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               >
-                <BookOpen className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+                <BookOpen className="w-4 h-4 text-accent-600" aria-hidden="true" />
                 Lire
               </button>
               <button
                 type="button"
                 onClick={() => onSelectPoem(lastPoem, { resume: canResumeLastPoem })}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-on-accent bg-accent-600 hover:bg-accent-700 rounded-lg shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               >
                 <PenLine className="w-4 h-4" aria-hidden="true" />
                 {canResumeLastPoem ? 'Continuer la récitation' : 'Réciter'}
@@ -121,14 +121,14 @@ export function RecitationCatalogPage({
         </Card>
       )}
 
-      <Card className="w-full border border-indigo-100/80">
+      <Card className="w-full border border-accent-100/80">
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-serif font-semibold text-gray-900">
+              <h2 className="text-2xl font-serif font-semibold text-ink-strong">
                 Choisir une fable à réciter
               </h2>
-              <p className="text-sm text-gray-600 mt-1 tabular-nums">
+              <p className="text-sm text-ink-body mt-1 tabular-nums">
                 {poems.length} fables disponibles · {completedPoemIds.size} maîtrisée
                 {completedPoemIds.size > 1 ? 's' : ''}
               </p>
@@ -137,7 +137,7 @@ export function RecitationCatalogPage({
             <button
               type="button"
               onClick={onRandomSelection}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-accent-700 bg-accent-50 hover:bg-accent-100 border border-accent-200/80 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
             >
               <Shuffle className="w-4 h-4" aria-hidden="true" />
               Fable aléatoire
@@ -152,10 +152,10 @@ export function RecitationCatalogPage({
                 aria-label="Rechercher une fable à réciter"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 pl-10 text-sm rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+                className="w-full px-4 py-2 pl-10 text-sm rounded-lg border border-line bg-surface text-ink-strong focus:border-accent-500 focus:ring-2 focus:ring-accent-200 outline-none transition-all"
               />
               <Search
-                className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
+                className="w-4 h-4 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
               />
             </div>
@@ -163,7 +163,7 @@ export function RecitationCatalogPage({
             <button
               type="button"
               onClick={() => setSortBy(NEXT_SORT[sortBy])}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-gray-700 hover:text-indigo-700 bg-white rounded-lg border border-gray-200 hover:border-indigo-300 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-accent-700 bg-surface rounded-lg border border-line hover:border-accent-300 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               title={`Tri actuel : ${SORT_LABELS[sortBy]}`}
             >
               <Filter className="w-3.5 h-3.5" aria-hidden="true" />
@@ -178,7 +178,7 @@ export function RecitationCatalogPage({
           />
 
           {filteredAndSortedPoems.length === 0 ? (
-            <p className="text-center text-gray-500 font-serif py-10">
+            <p className="text-center text-ink-muted font-serif py-10">
               Aucune fable ne correspond à votre recherche.
             </p>
           ) : (
@@ -194,29 +194,29 @@ export function RecitationCatalogPage({
                     key={poem.id}
                     onClick={() => onSelectPoem(poem)}
                     className={cn(
-                      'group text-left p-3.5 rounded-lg border transition-all flex items-center justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                      'group text-left p-3.5 rounded-lg border transition-all flex items-center justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500',
                       isCompleted
-                        ? 'bg-green-50/50 border-green-200/80 hover:border-green-400 hover:bg-green-50'
-                        : 'bg-gray-50/70 border-gray-200/80 hover:border-indigo-300 hover:bg-indigo-50/40'
+                        ? 'bg-success-50/60 border-success-200/80 hover:border-success-400 hover:bg-success-50'
+                        : 'bg-surface-muted/70 border-line/80 hover:border-accent-300 hover:bg-accent-50/40'
                     )}
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       {isCompleted ? (
                         <CheckCircle2
-                          className="w-4 h-4 text-green-600 shrink-0 mt-1"
+                          className="w-4 h-4 text-success-600 shrink-0 mt-1"
                           aria-label="Fable maîtrisée"
                         />
                       ) : (
                         <PenLine
-                          className="w-4 h-4 text-indigo-500 shrink-0 mt-1"
+                          className="w-4 h-4 text-accent-500 shrink-0 mt-1"
                           aria-hidden="true"
                         />
                       )}
                       <div className="min-w-0">
-                        <h3 className="font-serif text-base font-medium text-gray-900 line-clamp-1">
+                        <h3 className="font-serif text-base font-medium text-ink-strong line-clamp-1">
                           {poem.title}
                         </h3>
-                        <p className="text-xs text-gray-600 mt-0.5 tabular-nums">
+                        <p className="text-xs text-ink-body mt-0.5 tabular-nums">
                           Livre {toRomanNumeral(poem.livre)} · {poem.content.length} vers
                           {!isCompleted && recitedCount > 0
                             ? ` · ${recitedCount} récité${recitedCount > 1 ? 's' : ''}`
@@ -225,7 +225,7 @@ export function RecitationCatalogPage({
                       </div>
                     </div>
                     <ArrowRight
-                      className="w-4 h-4 text-gray-400 group-hover:text-indigo-600 shrink-0 transition-colors"
+                      className="w-4 h-4 text-ink-subtle group-hover:text-accent-600 shrink-0 transition-colors"
                       aria-hidden="true"
                     />
                   </button>

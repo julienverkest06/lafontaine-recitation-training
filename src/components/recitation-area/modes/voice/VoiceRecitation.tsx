@@ -292,7 +292,7 @@ export function VoiceRecitation({
       modeSwitchTooltip={
         <div className="flex items-center gap-2">
           <span>Retour au mode texte</span>
-          <span className="px-1.5 py-0.5 text-xs bg-yellow-500 text-black rounded-full">
+          <span className="px-1.5 py-0.5 text-xs bg-gold-500 text-on-gold rounded-full">
             Clavier
           </span>
         </div>
@@ -304,11 +304,11 @@ export function VoiceRecitation({
       versesPerSection={VERSES_PER_SECTION}
       getOpacity={getOpacity}
     >
-      <div className="relative bg-gray-50 rounded-lg p-5 flex flex-col gap-4">
+      <div className="relative bg-surface-muted rounded-lg p-5 flex flex-col gap-4 border border-line/60">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <fieldset
-              className="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 m-0"
+              className="inline-flex rounded-lg border border-line bg-surface p-0.5 m-0"
               aria-label="Moteur de reconnaissance vocale"
             >
               <button
@@ -321,8 +321,8 @@ export function VoiceRecitation({
                 className={cn(
                   'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors',
                   engineId === 'web-speech'
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-accent-600 text-on-accent'
+                    : 'text-ink-body hover:text-ink-strong'
                 )}
               >
                 <Globe className="w-3.5 h-3.5" aria-hidden="true" />
@@ -338,8 +338,8 @@ export function VoiceRecitation({
                 className={cn(
                   'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors',
                   engineId === 'whisper-webgpu'
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-accent-600 text-on-accent'
+                    : 'text-ink-body hover:text-ink-strong'
                 )}
               >
                 <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
@@ -357,7 +357,7 @@ export function VoiceRecitation({
                   setWhisperModel(next);
                   pushDebugLog('info', 'ui', `Modèle Whisper changé : ${next}`);
                 }}
-                className="h-7 px-2 text-xs rounded-lg border border-gray-200 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="h-7 px-2 text-xs rounded-lg border border-line bg-surface text-ink-secondary focus:outline-none focus:ring-2 focus:ring-accent-500"
               >
                 <option value="base">Whisper Base (~85 Mo, rapide)</option>
                 <option value="small">Whisper Small (~240 Mo, précis)</option>
@@ -374,7 +374,7 @@ export function VoiceRecitation({
                 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition-colors',
                 debugMode
                   ? 'bg-slate-900 text-amber-300 border-slate-700'
-                  : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-100'
+                  : 'bg-surface text-ink-body border-line hover:bg-surface-subtle'
               )}
               title="Activer la console de diagnostic et le simulateur vocal"
             >
@@ -387,16 +387,16 @@ export function VoiceRecitation({
                 className={cn(
                   'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-medium',
                   audioState.speechDetected
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    ? 'bg-success-50 text-success-700 border-success-200'
                     : audioState.micActive
-                      ? 'bg-amber-50 text-amber-700 border-amber-200'
-                      : 'bg-gray-100 text-gray-600 border-gray-200'
+                      ? 'bg-warning-50 text-warning-700 border-warning-200'
+                      : 'bg-surface-subtle text-ink-body border-line'
                 )}
               >
                 <Radio
                   className={cn(
                     'w-3 h-3',
-                    audioState.speechDetected && 'animate-pulse text-emerald-600'
+                    audioState.speechDetected && 'animate-pulse text-success-600'
                   )}
                   aria-hidden="true"
                 />
@@ -409,7 +409,7 @@ export function VoiceRecitation({
             )}
 
             {statusNotice && (
-              <output className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">
+              <output className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-50 text-accent-700 border border-accent-200 font-medium">
                 <RefreshCw className="w-3 h-3" aria-hidden="true" />
                 {statusNotice}
               </output>
@@ -417,9 +417,9 @@ export function VoiceRecitation({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-gray-200">
-            <Sparkles className="w-3 h-3 text-indigo-500" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface border border-line">
+            <Sparkles className="w-3 h-3 text-accent-500" aria-hidden="true" />
             {engineLabel}
             {engineId === 'whisper-webgpu' && inferenceDevice
               ? ` · ${inferenceDevice.toUpperCase()}`
@@ -430,16 +430,16 @@ export function VoiceRecitation({
 
         {isLoadingModel && (
           <div className="w-full space-y-1">
-            <div className="flex items-center justify-between text-xs text-indigo-700">
+            <div className="flex items-center justify-between text-xs text-accent-700">
               <span className="inline-flex items-center gap-1.5">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                 Chargement du modèle Whisper (mis en cache navigateur)…
               </span>
               {modelProgress !== null && <span className="tabular-nums">{modelProgress}%</span>}
             </div>
-            <div className="h-1.5 w-full bg-indigo-100 rounded-full overflow-hidden">
+            <div className="h-1.5 w-full bg-accent-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-indigo-600 transition-all duration-300"
+                className="h-full bg-accent-600 transition-all duration-300"
                 style={{ width: `${modelProgress ?? 15}%` }}
               />
             </div>
@@ -449,25 +449,25 @@ export function VoiceRecitation({
         <div
           aria-live="polite"
           className={cn(
-            'min-h-28 w-full rounded-lg border bg-white p-4 flex flex-col justify-between transition-colors',
-            isListening ? 'border-indigo-300 ring-2 ring-indigo-50' : 'border-gray-200'
+            'min-h-28 w-full rounded-lg border bg-surface p-4 flex flex-col justify-between transition-colors',
+            isListening ? 'border-accent-300 ring-2 ring-accent-50' : 'border-line'
           )}
         >
           <div className="space-y-1.5">
-            <div className="text-xs font-medium uppercase tracking-wide text-gray-400 tabular-nums">
+            <div className="text-xs font-medium uppercase tracking-wide text-ink-muted tabular-nums">
               Texte dicté en direct (vers {state.currentLineIndex + 1}/{poem.content.length})
             </div>
             {displayedLiveText ? (
               <p
                 className={cn(
-                  'text-lg font-serif leading-relaxed',
-                  isInterim ? 'text-indigo-700 italic' : 'text-gray-900'
+                  'theme-verse-text text-lg font-serif leading-relaxed',
+                  isInterim ? 'text-accent-700 italic' : 'text-ink-strong'
                 )}
               >
                 {displayedLiveText}
               </p>
             ) : (
-              <p className="text-base font-serif text-gray-400 italic">
+              <p className="text-base font-serif text-ink-muted italic">
                 {!isSupported
                   ? "La reconnaissance vocale n'est pas disponible sur ce navigateur."
                   : isLoadingModel
@@ -482,9 +482,9 @@ export function VoiceRecitation({
           {state.recitation &&
             rawTranscript &&
             state.recitation !== rawTranscript.toLowerCase().trim() && (
-              <p className="mt-2 pt-2 border-t border-gray-100 text-xs text-gray-500">
+              <p className="mt-2 pt-2 border-t border-line-subtle text-xs text-ink-muted">
                 Analysé après filtrage :{' '}
-                <span className="font-medium text-indigo-700">{state.recitation}</span>
+                <span className="font-medium text-accent-700">{state.recitation}</span>
               </p>
             )}
         </div>
@@ -492,7 +492,7 @@ export function VoiceRecitation({
         {errorMessage && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+            className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 p-3 text-xs text-danger-700"
           >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{errorMessage}</span>
@@ -507,8 +507,8 @@ export function VoiceRecitation({
             className={cn(
               'inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-xs',
               isListening
-                ? 'bg-red-100 hover:bg-red-200 text-red-700 ring-4 ring-red-50'
-                : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                ? 'bg-danger-100 hover:bg-danger-200 text-danger-700 ring-4 ring-danger-50'
+                : 'bg-accent-600 hover:bg-accent-700 text-on-accent'
             )}
             title={isListening ? "Arrêter l'écoute" : 'Commencer la dictée'}
             aria-label={isListening ? "Arrêter l'écoute" : 'Commencer la dictée'}
@@ -570,7 +570,7 @@ export function VoiceRecitation({
       {transcriptHistory.length > 0 && (
         <div className="mt-4 space-y-1.5">
           {transcriptHistory.slice(-4).map((transcript, index) => (
-            <p key={index} className="text-sm text-green-700/80 font-serif italic">
+            <p key={index} className="text-sm text-success-700/90 font-serif italic">
               ✓ {transcript}
             </p>
           ))}

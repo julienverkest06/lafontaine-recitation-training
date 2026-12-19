@@ -34,9 +34,9 @@ function renderSpokenWordHighlight(line: string, wordStatuses: WordMatchStatus[]
                 <span
                   className={cn(
                     'transition-colors',
-                    status === 'matched' && 'text-green-600 font-medium',
-                    status === 'pending' && 'text-gray-500',
-                    status === 'missed' && 'text-amber-600 underline decoration-dotted'
+                    status === 'matched' && 'text-success-600 font-medium',
+                    status === 'pending' && 'text-ink-muted',
+                    status === 'missed' && 'text-warning-600 underline decoration-dotted'
                   )}
                 >
                   {part}
@@ -57,9 +57,9 @@ function renderSpokenWordHighlight(line: string, wordStatuses: WordMatchStatus[]
         key={segIdx}
         className={cn(
           'transition-colors',
-          status === 'matched' && 'text-green-600 font-medium',
-          status === 'pending' && 'text-gray-500',
-          status === 'missed' && 'text-amber-600 underline decoration-dotted'
+          status === 'matched' && 'text-success-600 font-medium',
+          status === 'pending' && 'text-ink-muted',
+          status === 'missed' && 'text-warning-600 underline decoration-dotted'
         )}
       >
         {segment}
@@ -84,24 +84,24 @@ function renderHintedLine(
   if (difficulty === 'hard') {
     if (absoluteIndex === currentLineIndex) {
       return (
-        <span className="text-gray-600 italic text-base">
+        <span className="text-ink-body italic text-base">
           Mode difficile : récitez le vers {absoluteIndex + 1} de mémoire...
         </span>
       );
     }
-    return <span className="text-gray-500 select-none">••••••••••••</span>;
+    return <span className="text-ink-muted select-none">••••••••••••</span>;
   }
 
   if (difficulty === 'medium') {
     return (
-      <span className="text-gray-600 tracking-wide">
+      <span className="text-ink-body tracking-wide">
         {maskForMediumDifficulty(line)}
       </span>
     );
   }
 
   if (absoluteIndex !== currentLineIndex) {
-    return <span className="text-gray-700">{line}</span>;
+    return <span className="text-ink-secondary">{line}</span>;
   }
 
   if (spokenWordStatuses && spokenWordStatuses.length > 0) {
@@ -118,9 +118,9 @@ function renderHintedLine(
         key={i}
         className={cn(
           'transition-colors',
-          status === 'correct' && 'text-green-600 font-medium',
-          status === 'pending' && 'text-gray-500',
-          status === 'incorrect' && 'text-red-600'
+          status === 'correct' && 'text-success-600 font-medium',
+          status === 'pending' && 'text-ink-muted',
+          status === 'incorrect' && 'text-danger-600'
         )}
       >
         {char}
@@ -148,12 +148,12 @@ export function PoemDisplay({
   const currentVerses = poem.content.slice(start, start + VERSES_PER_SECTION);
 
   return (
-    <Card className="w-full border border-indigo-100/80">
+    <Card className="w-full border border-accent-100/80">
       <div className="flex items-center gap-3 mb-6">
-        <Quote className="w-8 h-8 text-indigo-600 shrink-0" aria-hidden="true" />
+        <Quote className="w-8 h-8 text-accent-600 shrink-0" aria-hidden="true" />
         <div>
-          <h2 className="text-3xl font-serif font-semibold text-gray-900">{poem.title}</h2>
-          <p className="text-base text-gray-600">
+          <h2 className="text-3xl font-serif font-semibold text-ink-strong">{poem.title}</h2>
+          <p className="text-base text-ink-body">
             {formatFableReference(poem)}
             {poem.year ? ` (${poem.year})` : ''}
           </p>
@@ -169,9 +169,8 @@ export function PoemDisplay({
             <p
               key={absoluteIndex}
               className={cn(
-                'text-xl font-serif leading-relaxed transition-all duration-300',
-                isValidated &&
-                  'text-gray-800 bg-green-50 scale-[1.01] pl-4 py-1 rounded-r border-l-4 border-green-500'
+                'theme-verse-text text-xl font-serif leading-relaxed transition-all duration-300',
+                isValidated && 'theme-validated-verse'
               )}
             >
               {renderHintedLine(
@@ -189,7 +188,7 @@ export function PoemDisplay({
       </div>
 
       {totalSections > 1 && (
-        <div className="mt-4 text-sm text-gray-500">
+        <div className="mt-4 text-sm text-ink-muted">
           Section {currentSection + 1} / {totalSections}
         </div>
       )}

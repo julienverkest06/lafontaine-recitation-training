@@ -111,13 +111,13 @@ export function RecitationShell({
 
       <Card
         className={cn(
-          'w-full transition-all duration-500 relative z-20 shadow-md border border-gray-200',
-          isFocused && 'ring-4 ring-indigo-100'
+          'w-full transition-all duration-500 relative z-20 shadow-md border border-line',
+          isFocused && 'ring-4 ring-accent-100'
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-            <h2 className="text-base font-serif font-semibold text-gray-900 whitespace-nowrap">
+            <h2 className="text-base font-serif font-semibold text-ink-strong whitespace-nowrap">
               {heading}
             </h2>
             <Toolbar>

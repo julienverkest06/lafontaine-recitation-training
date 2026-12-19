@@ -1,25 +1,273 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Lora", Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-display: "Cormorant Garamond", Georgia, serif;
+:root,
+[data-theme="bibliotheque"] {
+  color-scheme: light;
+
+  /* Typography */
+  --theme-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --theme-font-serif: "Lora", Georgia, Cambria, "Times New Roman", Times, serif;
+  --theme-font-display: "Cormorant Garamond", Georgia, serif;
+
+  /* Surfaces */
+  --theme-canvas: #f9fafb;
+  --theme-surface: #ffffff;
+  --theme-surface-elevated: #ffffff;
+  --theme-surface-muted: #f9fafb;
+  --theme-surface-subtle: #f3f4f6;
+  --theme-surface-hover: #e5e7eb;
+
+  /* Lines & Ornements */
+  --theme-line-subtle: #f3f4f6;
+  --theme-line: #e5e7eb;
+  --theme-line-strong: #d1d5db;
+  --theme-ornament: #c7d2fe;
+
+  /* Gold / Highlight */
+  --theme-gold-50: #fffbeb;
+  --theme-gold-200: #fde68a;
+  --theme-gold-300: #fcd34d;
+  --theme-gold-400: #fbbf24;
+  --theme-gold-500: #eab308;
+  --theme-gold-950: #451a03;
+  --theme-on-gold: #000000;
+
+  /* Ink Hierarchy */
+  --theme-ink-strong: #111827;
+  --theme-ink-verse: #1f2937;
+  --theme-ink-secondary: #374151;
+  --theme-ink-body: #4b5563;
+  --theme-ink-muted: #6b7280;
+  --theme-ink-subtle: #9ca3af;
+  --theme-ink-placeholder: #6b7280;
+  --theme-ink-faint: #d1d5db;
+
+  /* Primary Accent — Encre Indigo */
+  --theme-accent-50: #eef2ff;
+  --theme-accent-100: #e0e7ff;
+  --theme-accent-200: #c7d2fe;
+  --theme-accent-300: #a5b4fc;
+  --theme-accent-500: #6366f1;
+  --theme-accent-600: #4f46e5;
+  --theme-accent-700: #4338ca;
+  --theme-accent-800: #3730a3;
+  --theme-accent-900: #312e81;
+  --theme-accent-950: #1e1b4b;
+  --theme-on-accent: #ffffff;
+
+  /* Semantic Success — Laurier */
+  --theme-success-50: #f0fdf4;
+  --theme-success-100: #dcfce7;
+  --theme-success-200: #bbf7d0;
+  --theme-success-400: #4ade80;
+  --theme-success-500: #22c55e;
+  --theme-success-600: #16a34a;
+  --theme-success-700: #15803d;
+  --theme-success-800: #166534;
+  --theme-success-900: #14532d;
+
+  /* Semantic Warning — Ambre Vocal */
+  --theme-warning-50: #fffbeb;
+  --theme-warning-200: #fde68a;
+  --theme-warning-600: #d97706;
+  --theme-warning-700: #b45309;
+
+  /* Semantic Danger — Carmin Erreur */
+  --theme-danger-50: #fef2f2;
+  --theme-danger-100: #fee2e2;
+  --theme-danger-200: #fecaca;
+  --theme-danger-600: #dc2626;
+  --theme-danger-700: #b91c1c;
+
+  /* Structural & Decorative */
+  --theme-title-color: #312e81;
+  --theme-title-rule-color: #4f46e5;
+  --theme-title-line-color: #c7d2fe;
+  --theme-terme-underline: #4f46e5;
+  --theme-terme-hover: #4f46e5;
+  --theme-tooltip-bg: #111827;
+  --theme-tooltip-ink: #ffffff;
+}
+
+[data-theme="versailles-vimar"] {
+  color-scheme: light;
+
+  /* Typography — Grand Siècle & Mame 1897 */
+  --theme-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --theme-font-serif: "EB Garamond", "Lora", Georgia, Cambria, "Times New Roman", Times, serif;
+  --theme-font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
+
+  /* Surfaces — Vélin crème & papier vergé */
+  --theme-canvas: #f2ead9;
+  --theme-surface: #fcf8f0;
+  --theme-surface-elevated: #fffdf6;
+  --theme-surface-muted: #f5eee0;
+  --theme-surface-subtle: #ece2cc;
+  --theme-surface-hover: #e1d4b8;
+
+  /* Lines & Ornements — Filets pierre & or fin */
+  --theme-line-subtle: #e7dcc5;
+  --theme-line: #d4c5a3;
+  --theme-line-strong: #bca67a;
+  --theme-ornament: #b8892a;
+
+  /* Gold — Or fin de Versailles */
+  --theme-gold-50: #faf1d6;
+  --theme-gold-200: #ecd598;
+  --theme-gold-300: #d4b15f;
+  --theme-gold-400: #b8892a;
+  --theme-gold-500: #c89b38;
+  --theme-gold-950: #3d2806;
+  --theme-on-gold: #2a1c04;
+
+  /* Ink Hierarchy — Encre sépia-charbon & pierre sombre */
+  --theme-ink-strong: #1d1a16;
+  --theme-ink-verse: #241f19;
+  --theme-ink-secondary: #3a3228;
+  --theme-ink-body: #4e4437;
+  --theme-ink-muted: #655947;
+  --theme-ink-subtle: #82735e;
+  --theme-ink-placeholder: #6f6250;
+  --theme-ink-faint: #c9b99b;
+
+  /* Primary Accent — Bleu Royal de Versailles & encre Vimar */
+  --theme-accent-50: #edf1f7;
+  --theme-accent-100: #dce3ef;
+  --theme-accent-200: #bcc8df;
+  --theme-accent-300: #8fa4c8;
+  --theme-accent-500: #325080;
+  --theme-accent-600: #223d69;
+  --theme-accent-700: #182d50;
+  --theme-accent-800: #142442;
+  --theme-accent-900: #111e38;
+  --theme-accent-950: #0d1629;
+  --theme-on-accent: #fcf8ef;
+
+  /* Semantic Success — Vert Bosquet de Versailles */
+  --theme-success-50: #edf4ef;
+  --theme-success-100: #d5e8dc;
+  --theme-success-200: #a8cfb6;
+  --theme-success-400: #4a8f65;
+  --theme-success-500: #2e6e48;
+  --theme-success-600: #1f5a38;
+  --theme-success-700: #18482c;
+  --theme-success-800: #133b24;
+  --theme-success-900: #0e2c1b;
+
+  /* Semantic Warning — Ocre Bougie */
+  --theme-warning-50: #fbf3df;
+  --theme-warning-200: #e6c987;
+  --theme-warning-600: #9a5a0a;
+  --theme-warning-700: #7c4606;
+
+  /* Semantic Danger — Carmin Sceau Royal */
+  --theme-danger-50: #f9ecec;
+  --theme-danger-100: #f2d3d3;
+  --theme-danger-200: #e4b2b2;
+  --theme-danger-600: #9e1c22;
+  --theme-danger-700: #80151a;
+
+  /* Structural & Decorative */
+  --theme-title-color: #182d50;
+  --theme-title-rule-color: #b8892a;
+  --theme-title-line-color: #c7a04d;
+  --theme-terme-underline: #9b7320;
+  --theme-terme-hover: #182d50;
+  --theme-tooltip-bg: #1d283d;
+  --theme-tooltip-ink: #fcf8ef;
+
+  scrollbar-color: #bfa05a #ede4d0;
+}
+
+@theme inline {
+  --font-sans: var(--theme-font-sans);
+  --font-serif: var(--theme-font-serif);
+  --font-display: var(--theme-font-display);
+
+  --color-canvas: var(--theme-canvas);
+  --color-surface: var(--theme-surface);
+  --color-surface-elevated: var(--theme-surface-elevated);
+  --color-surface-muted: var(--theme-surface-muted);
+  --color-surface-subtle: var(--theme-surface-subtle);
+  --color-surface-hover: var(--theme-surface-hover);
+
+  --color-line-subtle: var(--theme-line-subtle);
+  --color-line: var(--theme-line);
+  --color-line-strong: var(--theme-line-strong);
+  --color-ornament: var(--theme-ornament);
+
+  --color-gold-50: var(--theme-gold-50);
+  --color-gold-200: var(--theme-gold-200);
+  --color-gold-300: var(--theme-gold-300);
+  --color-gold-400: var(--theme-gold-400);
+  --color-gold-500: var(--theme-gold-500);
+  --color-gold-950: var(--theme-gold-950);
+  --color-on-gold: var(--theme-on-gold);
+
+  --color-ink-strong: var(--theme-ink-strong);
+  --color-ink-verse: var(--theme-ink-verse);
+  --color-ink-secondary: var(--theme-ink-secondary);
+  --color-ink-body: var(--theme-ink-body);
+  --color-ink-muted: var(--theme-ink-muted);
+  --color-ink-subtle: var(--theme-ink-subtle);
+  --color-ink-faint: var(--theme-ink-faint);
+
+  --color-accent-50: var(--theme-accent-50);
+  --color-accent-100: var(--theme-accent-100);
+  --color-accent-200: var(--theme-accent-200);
+  --color-accent-300: var(--theme-accent-300);
+  --color-accent-500: var(--theme-accent-500);
+  --color-accent-600: var(--theme-accent-600);
+  --color-accent-700: var(--theme-accent-700);
+  --color-accent-800: var(--theme-accent-800);
+  --color-accent-900: var(--theme-accent-900);
+  --color-accent-950: var(--theme-accent-950);
+  --color-on-accent: var(--theme-on-accent);
+
+  --color-success-50: var(--theme-success-50);
+  --color-success-100: var(--theme-success-100);
+  --color-success-200: var(--theme-success-200);
+  --color-success-400: var(--theme-success-400);
+  --color-success-500: var(--theme-success-500);
+  --color-success-600: var(--theme-success-600);
+  --color-success-700: var(--theme-success-700);
+  --color-success-800: var(--theme-success-800);
+  --color-success-900: var(--theme-success-900);
+
+  --color-warning-50: var(--theme-warning-50);
+  --color-warning-200: var(--theme-warning-200);
+  --color-warning-600: var(--theme-warning-600);
+  --color-warning-700: var(--theme-warning-700);
+
+  --color-danger-50: var(--theme-danger-50);
+  --color-danger-100: var(--theme-danger-100);
+  --color-danger-200: var(--theme-danger-200);
+  --color-danger-600: var(--theme-danger-600);
+  --color-danger-700: var(--theme-danger-700);
+
+  --color-tooltip-bg: var(--theme-tooltip-bg);
+  --color-tooltip-ink: var(--theme-tooltip-ink);
 }
 
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900 font-sans antialiased;
+    background-color: var(--theme-canvas);
+    color: var(--theme-ink-strong);
+    font-family: var(--theme-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     position: relative;
-    caret-color: #4f46e5;
+    caret-color: var(--theme-accent-600);
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   ::selection {
-    background-color: #e0e7ff;
-    color: #312e81;
+    background-color: var(--theme-accent-100);
+    color: var(--theme-accent-900);
   }
 
   ::placeholder {
-    color: #6b7280;
+    color: var(--theme-ink-placeholder);
     opacity: 1;
   }
 
@@ -32,8 +280,158 @@
       rgba(238, 242, 255, 0.85),
       rgba(250, 245, 255, 0.65)
     );
+    transition: background 0.25s ease;
   }
 }
+
+/* ===== THÈME VERSAILLES · AUGUSTE VIMAR (1897) ===== */
+
+[data-theme="versailles-vimar"] .background-overlay {
+  /* Papier vergé crème + discret motif losange de parterre versaillais */
+  background-color: #f2ead9;
+  background-image:
+    radial-gradient(ellipse 110% 70% at 50% 0%, rgba(255, 251, 240, 0.72), transparent 70%),
+    radial-gradient(ellipse 90% 60% at 50% 100%, rgba(184, 137, 42, 0.08), transparent 75%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23a68238' stroke-opacity='0.14' stroke-width='0.75'%3E%3Cpath d='M32 2 L62 32 L32 62 L2 32 Z'/%3E%3Ccircle cx='32' cy='32' r='2.2' fill='%23a68238' fill-opacity='0.11' stroke='none'/%3E%3Cpath d='M0 0 L10 10 M64 0 L54 10 M0 64 L10 54 M64 64 L54 54'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 64px 64px;
+}
+
+/* Barre supérieure et pied de page façon tranche dorée d'édition Mame */
+[data-theme="versailles-vimar"] .theme-header {
+  background-color: rgba(252, 248, 240, 0.96);
+  border-bottom-color: #b8892a;
+  box-shadow:
+    inset 0 -3px 0 0 rgba(252, 248, 240, 0.9),
+    inset 0 -4px 0 0 rgba(184, 137, 42, 0.35),
+    0 8px 22px -12px rgba(34, 24, 10, 0.22);
+}
+
+[data-theme="versailles-vimar"] .theme-footer {
+  background-color: rgba(252, 248, 240, 0.95);
+  border-top-color: #b8892a;
+  box-shadow:
+    inset 0 3px 0 0 rgba(252, 248, 240, 0.9),
+    inset 0 4px 0 0 rgba(184, 137, 42, 0.32);
+}
+
+/* Feuillets in-quarto encadrés d'un double filet or fin */
+[data-theme="versailles-vimar"] .theme-card {
+  position: relative;
+  background-color: var(--theme-surface);
+  border-radius: 3px;
+  border: 1px solid #c29b48;
+  box-shadow:
+    inset 0 0 0 4px #fcf8f0,
+    inset 0 0 0 5px rgba(194, 155, 72, 0.34),
+    0 8px 24px -10px rgba(38, 28, 12, 0.16),
+    0 2px 6px -2px rgba(38, 28, 12, 0.08);
+  background-image:
+    linear-gradient(135deg, rgba(184, 137, 42, 0.09) 0%, transparent 18%),
+    linear-gradient(315deg, rgba(184, 137, 42, 0.06) 0%, transparent 18%);
+}
+
+/* Petits fleurons d'angle dorés sur les feuillets principaux */
+[data-theme="versailles-vimar"] .theme-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  border-radius: 1px;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(#b8892a, #b8892a),
+    linear-gradient(#b8892a, #b8892a),
+    linear-gradient(#b8892a, #b8892a),
+    linear-gradient(#b8892a, #b8892a),
+    linear-gradient(#b8892a, #b8892a),
+    linear-gradient(#b8892a, #b8892a),
+    linear-gradient(#b8892a, #b8892a),
+    linear-gradient(#b8892a, #b8892a);
+  background-size:
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px;
+  background-position:
+    top left, top left,
+    top right, top right,
+    bottom left, bottom left,
+    bottom right, bottom right;
+  opacity: 0.55;
+}
+
+[data-theme="versailles-vimar"] .theme-popover {
+  border-radius: 3px;
+  border-color: #b8892a;
+  box-shadow:
+    inset 0 0 0 3px #fffdf6,
+    inset 0 0 0 4px rgba(184, 137, 42, 0.28),
+    0 18px 34px -10px rgba(34, 24, 10, 0.24);
+}
+
+[data-theme="versailles-vimar"] .theme-dialog {
+  border-radius: 3px;
+  border: 1px solid #b8892a;
+  box-shadow:
+    inset 0 0 0 4px #fcf8f0,
+    inset 0 0 0 5px rgba(184, 137, 42, 0.35),
+    0 24px 48px -12px rgba(24, 18, 10, 0.38);
+}
+
+/* Fusion des gravures noir & blanc et bandeaux Vimar dans le vélin crème */
+[data-theme="versailles-vimar"] .theme-logo-img {
+  mix-blend-mode: multiply;
+  filter: sepia(0.28) contrast(1.06) hue-rotate(188deg) saturate(1.1);
+}
+
+[data-theme="versailles-vimar"] .theme-cover-frame {
+  border-radius: 2px;
+  border: 1px solid #c29b48;
+  background-color: #f6efe1;
+  padding: 0.65rem;
+  box-shadow:
+    inset 0 0 0 3px #fcf8f0,
+    inset 0 0 0 4px rgba(194, 155, 72, 0.32);
+}
+
+[data-theme="versailles-vimar"] .theme-cover-img {
+  mix-blend-mode: multiply;
+  filter: sepia(0.18) contrast(1.04);
+}
+
+[data-theme="versailles-vimar"] .theme-book-img {
+  mix-blend-mode: multiply;
+  filter: hue-rotate(-10deg) saturate(0.92) brightness(0.92);
+}
+
+/* Vers validé : cartouche bosquet à filet intégral (sans barre épaisse latérale) */
+.theme-validated-verse {
+  background-color: var(--theme-success-50);
+  color: var(--theme-ink-verse);
+  border-left: 4px solid var(--theme-success-500);
+  border-radius: 0 4px 4px 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  transform: scale(1.01);
+}
+
+[data-theme="versailles-vimar"] .theme-validated-verse {
+  border: 1px solid #8eb89d;
+  border-radius: 2px;
+  padding: 0.35rem 0.9rem;
+  transform: none;
+  box-shadow: inset 0 0 0 2px #edf4ef, inset 0 0 0 3px rgba(46, 110, 72, 0.2);
+}
+
+/* Échelle EB Garamond légèrement rehaussée pour une lisibilité royale */
+[data-theme="versailles-vimar"] .font-serif {
+  font-feature-settings: "liga" 1, "kern" 1, "onum" 0;
+}
+
+[data-theme="versailles-vimar"] .theme-verse-text {
+  font-size: 1.07em;
+}
+
+/* ===== TITRE FRONTISPICE ===== */
 
 .bookplate-title {
   font-family: var(--font-display);
@@ -41,7 +439,7 @@
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.04em;
-  color: #312e81;
+  color: var(--theme-title-color);
   text-wrap: balance;
   display: inline-flex;
   align-items: center;
@@ -52,11 +450,20 @@
   max-width: 100%;
 }
 
+[data-theme="versailles-vimar"] .bookplate-title {
+  font-size: clamp(1.5rem, 2.75vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.75rem;
+  position: relative;
+}
+
 .bookplate-title-rule {
   display: none;
   align-items: center;
   gap: 0.4rem;
-  color: #4f46e5;
+  color: var(--theme-title-rule-color);
   flex-shrink: 0;
 }
 
@@ -64,7 +471,22 @@
   display: block;
   width: 2.75rem;
   height: 1px;
-  background: #c7d2fe;
+  background: var(--theme-title-line-color);
+}
+
+[data-theme="versailles-vimar"] .bookplate-title-line {
+  width: 3.5rem;
+  height: 4px;
+  background:
+    linear-gradient(
+      to bottom,
+      var(--theme-title-line-color) 0,
+      var(--theme-title-line-color) 1px,
+      transparent 1px,
+      transparent 3px,
+      var(--theme-title-line-color) 3px,
+      var(--theme-title-line-color) 4px
+    );
 }
 
 .bookplate-chapter-title {
@@ -73,7 +495,7 @@
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.04em;
-  color: #312e81;
+  color: var(--theme-title-color);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -81,11 +503,18 @@
   margin: 0;
 }
 
+[data-theme="versailles-vimar"] .bookplate-chapter-title {
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
 @media (min-width: 640px) {
   .bookplate-title-rule {
     display: inline-flex;
   }
 }
+
+/* ===== RÉDUCTION DES ANIMATIONS ===== */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -101,7 +530,7 @@
 /* ===== TERME ANNOTATIONS (MODE LECTURE) ===== */
 
 [data-terme] {
-  text-decoration: underline dotted #4f46e5;
+  text-decoration: underline dotted var(--theme-terme-underline);
   text-underline-offset: 4px;
   text-decoration-thickness: 1.5px;
   cursor: help;
@@ -109,7 +538,7 @@
 }
 
 [data-terme]:hover {
-  color: #4f46e5;
+  color: var(--theme-terme-hover);
 }
 
 .terme-popover {

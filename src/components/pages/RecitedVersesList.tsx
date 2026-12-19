@@ -22,7 +22,7 @@ export function RecitedVersesList({
 
       <div className="space-y-2">
         {entries.length === 0 ? (
-          <p className="text-gray-500 text-center italic text-sm">
+          <p className="text-ink-muted text-center italic text-sm">
             Aucun vers récité pour le moment
           </p>
         ) : (
@@ -36,41 +36,43 @@ export function RecitedVersesList({
                 key={poemId}
                 className={cn(
                   'group rounded-lg overflow-hidden',
-                  isCompleted ? 'bg-green-50 ring-1 ring-green-200' : 'bg-gray-50'
+                  isCompleted
+                    ? 'bg-success-50 ring-1 ring-success-200'
+                    : 'bg-surface-muted ring-1 ring-line/70'
                 )}
               >
-                <summary className="flex items-center gap-3 p-3 cursor-pointer hover:bg-green-100/50 transition-colors">
+                <summary className="flex items-center gap-3 p-3 cursor-pointer hover:bg-success-100/50 transition-colors">
                   <span className="text-xl" aria-hidden="true">
                     {isCompleted ? '🎭' : '📝'}
                   </span>
                   <span
                     className={cn(
                       'font-serif font-medium flex-1 text-sm',
-                      isCompleted ? 'text-green-800' : 'text-gray-800'
+                      isCompleted ? 'text-success-800' : 'text-ink-verse'
                     )}
                   >
                     {verses.poemTitle}
                   </span>
-                  <span className="text-xs text-gray-500 shrink-0 tabular-nums">
+                  <span className="text-xs text-ink-muted shrink-0 tabular-nums">
                     {uniqueCount} vers
                   </span>
                   <ChevronDown
-                    className="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180 shrink-0"
+                    className="w-4 h-4 text-ink-subtle transition-transform group-open:rotate-180 shrink-0"
                     aria-hidden="true"
                   />
                 </summary>
-                <div className="px-4 py-2 space-y-1 border-t border-gray-200">
+                <div className="px-4 py-2 space-y-1 border-t border-line">
                   {verses.lines.map((line, index) => (
                     <div key={index} className="flex items-baseline gap-2 py-1 text-sm">
                       <span
                         className={cn(
                           'font-medium min-w-[1.5rem] text-right tabular-nums shrink-0',
-                          isCompleted ? 'text-green-600' : 'text-indigo-600'
+                          isCompleted ? 'text-success-600' : 'text-accent-600'
                         )}
                       >
                         {index + 1}.
                       </span>
-                      <p className="font-serif text-gray-700 leading-relaxed">{line}</p>
+                      <p className="font-serif text-ink-secondary leading-relaxed">{line}</p>
                     </div>
                   ))}
                 </div>

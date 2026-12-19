@@ -20,7 +20,7 @@ export function ReaderControls({ preferences, onChange }: ReaderControlsProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <fieldset
-        className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5 m-0"
+        className="inline-flex rounded-lg border border-line bg-surface-muted p-0.5 m-0"
         aria-label="Mode d'affichage de lecture"
       >
         <button
@@ -29,8 +29,8 @@ export function ReaderControls({ preferences, onChange }: ReaderControlsProps) {
           className={cn(
             'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors',
             preferences.view === 'single'
-              ? 'bg-white text-indigo-700 shadow-xs'
-              : 'text-gray-600 hover:text-gray-900'
+              ? 'bg-surface text-accent-700 shadow-xs'
+              : 'text-ink-body hover:text-ink-strong'
           )}
         >
           <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
@@ -42,8 +42,8 @@ export function ReaderControls({ preferences, onChange }: ReaderControlsProps) {
           className={cn(
             'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors',
             preferences.view === 'anthology'
-              ? 'bg-white text-indigo-700 shadow-xs'
-              : 'text-gray-600 hover:text-gray-900'
+              ? 'bg-surface text-accent-700 shadow-xs'
+              : 'text-ink-body hover:text-ink-strong'
           )}
         >
           <Library className="w-3.5 h-3.5" aria-hidden="true" />
@@ -61,8 +61,8 @@ export function ReaderControls({ preferences, onChange }: ReaderControlsProps) {
         className={cn(
           'inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors',
           preferences.showLineNumbers
-            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-            : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+            ? 'bg-accent-50 text-accent-700 border-accent-200'
+            : 'bg-surface text-ink-body border-line hover:bg-surface-muted'
         )}
       >
         <Hash className="w-3.5 h-3.5" aria-hidden="true" />
@@ -70,7 +70,7 @@ export function ReaderControls({ preferences, onChange }: ReaderControlsProps) {
       </button>
 
       <fieldset
-        className="inline-flex items-center rounded-lg border border-gray-200 bg-white p-0 m-0"
+        className="inline-flex items-center rounded-lg border border-line bg-surface p-0 m-0"
         aria-label="Taille du texte"
       >
         <button
@@ -79,18 +79,18 @@ export function ReaderControls({ preferences, onChange }: ReaderControlsProps) {
           disabled={fontIndex === 0}
           aria-label="Réduire la taille du texte"
           title="Réduire la taille du texte"
-          className="p-1.5 text-gray-600 hover:bg-gray-100 disabled:opacity-35 disabled:cursor-not-allowed rounded-l-lg transition-colors"
+          className="p-1.5 text-ink-body hover:bg-surface-subtle disabled:opacity-35 disabled:cursor-not-allowed rounded-l-lg transition-colors"
         >
           <Minus className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
-        <span className="px-2 text-xs font-medium text-gray-600 select-none">Aa</span>
+        <span className="px-2 text-xs font-medium text-ink-body select-none">Aa</span>
         <button
           type="button"
           onClick={() => stepFontSize(1)}
           disabled={fontIndex === FONT_SIZES.length - 1}
           aria-label="Agrandir la taille du texte"
           title="Agrandir la taille du texte"
-          className="p-1.5 text-gray-600 hover:bg-gray-100 disabled:opacity-35 disabled:cursor-not-allowed rounded-r-lg transition-colors"
+          className="p-1.5 text-ink-body hover:bg-surface-subtle disabled:opacity-35 disabled:cursor-not-allowed rounded-r-lg transition-colors"
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
         </button>

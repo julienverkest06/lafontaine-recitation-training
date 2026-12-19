@@ -49,7 +49,7 @@ export function FableCover({
         className
       )}
     >
-      <div className="overflow-hidden rounded-lg border border-indigo-100/80 bg-gray-50/70 max-w-full">
+      <div className="theme-cover-frame overflow-hidden rounded-lg border border-accent-100/80 bg-surface-muted/70 max-w-full">
         <img
           src={resolvedUrl}
           alt={`Illustration de la fable « ${title} »`}
@@ -57,7 +57,7 @@ export function FableCover({
           decoding="async"
           onError={() => setFailedUrl(resolvedUrl)}
           className={cn(
-            'block max-w-full w-auto h-auto object-contain',
+            'theme-cover-img block max-w-full w-auto h-auto object-contain',
             variant === 'featured'
               ? 'max-h-80 sm:max-h-[420px]'
               : 'max-h-56 sm:max-h-64'

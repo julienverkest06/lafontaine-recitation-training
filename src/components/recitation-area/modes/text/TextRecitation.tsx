@@ -103,7 +103,7 @@ export function TextRecitation({
       modeSwitchTooltip={
         <div className="flex items-center gap-2">
           <span>Mode vocal</span>
-          <span className="px-1.5 py-0.5 text-xs bg-yellow-500 text-black rounded-full">
+          <span className="px-1.5 py-0.5 text-xs bg-gold-500 text-on-gold rounded-full">
             Bêta
           </span>
         </div>

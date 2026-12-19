@@ -7,13 +7,13 @@ interface ProgressBarProps {
 export function ProgressBar({ progress, totalVerses, completedVerses }: ProgressBarProps) {
   return (
     <div className="flex items-center gap-3">
-      <div className="h-2 w-20 sm:w-32 bg-gray-200 rounded-full overflow-hidden">
+      <div className="h-2 w-20 sm:w-32 bg-surface-hover rounded-full overflow-hidden">
         <div
-          className="h-full bg-green-500 transition-all duration-500"
+          className="h-full bg-success-500 transition-all duration-500"
           style={{ width: `${progress}%` }}
         />
       </div>
-      <span className="text-sm font-medium text-gray-600 tabular-nums">
+      <span className="text-sm font-medium text-ink-body tabular-nums">
         {completedVerses}/{totalVerses}
       </span>
     </div>

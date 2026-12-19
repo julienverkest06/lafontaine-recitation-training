@@ -33,6 +33,7 @@ import type {
   RecitedVersesMap,
   WordMatchStatus,
 } from './types/poetry';
+import { applyTheme, type ThemeId } from './data/themes';
 import {
   getVersesCount,
   incrementVersesCount,
@@ -44,6 +45,8 @@ import {
   saveReaderPreferences,
   getGameHighScores,
   saveGameHighScore,
+  getTheme,
+  saveTheme,
 } from './utils/localStorage';
 
 type ReciteView = 'catalog' | 'active';
@@ -336,6 +339,17 @@ function App() {
   const [readerPreferences, setReaderPreferences] = useState<ReaderPreferences>(
     initial.readerPreferences
   );
+  const [theme, setTheme] = useState<ThemeId>(() => getTheme());
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const handleThemeChange = useCallback((nextTheme: ThemeId) => {
+    setTheme(nextTheme);
+    saveTheme(nextTheme);
+    applyTheme(nextTheme);
+  }, []);
 
   // Sync canonical URL hash on initial mount (normalizes empty hash with lastPoem or invalid slugs)
   useEffect(() => {
@@ -778,7 +792,7 @@ function App() {
                 <button
                   type="button"
                   onClick={handleOpenRecitationCatalog}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 hover:text-indigo-900 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-700 hover:text-accent-900 transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                   Choisir une autre fable
@@ -786,9 +800,9 @@ function App() {
                 <button
                   type="button"
                   onClick={() => handleReadPoem(selectedPoem)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-700 bg-white/90 hover:bg-indigo-50 border border-gray-200 hover:border-indigo-300 rounded-lg transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-ink-secondary bg-surface/90 hover:bg-accent-50 border border-line hover:border-accent-300 rounded-lg transition-colors"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
+                  <BookOpen className="w-3.5 h-3.5 text-accent-600" aria-hidden="true" />
                   Lire la fable annotée
                 </button>
               </div>
@@ -837,6 +851,8 @@ function App() {
 
       <Footer
         mode={mode}
+        theme={theme}
+        onThemeChange={handleThemeChange}
         selectedGameId={selectedGameId}
         selectedStaticSlug={selectedStaticSlug}
         isFocused={isRecitationFocused}

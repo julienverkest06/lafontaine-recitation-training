@@ -62,13 +62,13 @@ export function IllustratorsPage({
 
   return (
     <div className="space-y-6">
-      <Card className="w-full border border-indigo-100/80">
+      <Card className="w-full border border-accent-100/80">
         <div className="flex flex-col gap-5">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-gray-900">
+            <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-ink-strong">
               Les Illustrateurs des Fables
             </h2>
-            <p className="text-sm text-gray-600 mt-1.5 max-w-2xl leading-relaxed">
+            <p className="text-sm text-ink-body mt-1.5 max-w-2xl leading-relaxed">
               De la gravure sur cuivre de 1668 aux eaux-fortes du XXe siècle, chaque époque a
               redonné visage aux animaux de Jean de La Fontaine.
             </p>
@@ -83,10 +83,10 @@ export function IllustratorsPage({
               onClick={() => setSelectedCentury(null)}
               aria-pressed={selectedCentury === null}
               className={cn(
-                'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500',
                 selectedCentury === null
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-accent-600 text-on-accent'
+                  : 'bg-surface-subtle text-ink-secondary hover:bg-surface-hover'
               )}
             >
               Tous les siècles ({illustrators.length})
@@ -98,10 +98,10 @@ export function IllustratorsPage({
                 onClick={() => setSelectedCentury(century)}
                 aria-pressed={selectedCentury === century}
                 className={cn(
-                  'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                  'px-3 py-1 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500',
                   selectedCentury === century
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-accent-600 text-on-accent'
+                    : 'bg-surface-subtle text-ink-secondary hover:bg-surface-hover'
                 )}
               >
                 {century} siècle
@@ -111,34 +111,34 @@ export function IllustratorsPage({
         </div>
       </Card>
 
-      <Card className="w-full border border-indigo-100/80 p-0 overflow-hidden">
-        <ul className="divide-y divide-gray-100">
+      <Card className="w-full border border-accent-100/80 p-0 overflow-hidden">
+        <ul className="divide-y divide-line-subtle">
           {filtered.map((item) => (
             <li key={item.slug}>
               <button
                 type="button"
                 onClick={() => onSelectIllustrator(item.slug)}
-                className="w-full text-left p-5 sm:p-6 hover:bg-indigo-50/40 transition-colors flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 group"
+                className="w-full text-left p-5 sm:p-6 hover:bg-accent-50/40 transition-colors flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 group"
               >
                 <div className="sm:w-28 shrink-0">
-                  <div className="font-serif text-lg font-semibold text-indigo-700 tabular-nums">
+                  <div className="font-serif text-lg font-semibold text-accent-700 tabular-nums">
                     {item.editionYear}
                   </div>
-                  <div className="text-xs text-gray-500 mt-0.5">{item.century} siècle</div>
+                  <div className="text-xs text-ink-muted mt-0.5">{item.century} siècle</div>
                 </div>
 
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <h3 className="font-serif text-xl font-semibold text-gray-900">
+                    <h3 className="font-serif text-xl font-semibold text-ink-strong">
                       {item.name}
                     </h3>
-                    <span className="text-xs text-gray-500 tabular-nums">{item.lifespan}</span>
+                    <span className="text-xs text-ink-muted tabular-nums">{item.lifespan}</span>
                   </div>
-                  <p className="text-sm text-gray-600 mt-1.5 leading-relaxed">{item.summary}</p>
-                  <p className="text-xs text-indigo-700/90 font-medium mt-2">{item.technique}</p>
+                  <p className="text-sm text-ink-body mt-1.5 leading-relaxed">{item.summary}</p>
+                  <p className="text-xs text-accent-700/90 font-medium mt-2">{item.technique}</p>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 group-hover:text-indigo-800 shrink-0">
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-600 group-hover:text-accent-800 shrink-0">
                   Découvrir
                   <ArrowRight
                     className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
@@ -181,30 +181,30 @@ function IllustratorDetailView({
 
   return (
     <div className="space-y-6">
-      <Card className="w-full border border-indigo-100/80">
-        <div className="pb-6 mb-6 border-b border-gray-100 space-y-4">
+      <Card className="w-full border border-accent-100/80">
+        <div className="pb-6 mb-6 border-b border-line-subtle space-y-4">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 hover:text-indigo-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-700 hover:text-accent-900 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Tous les illustrateurs
           </button>
 
           <div className="flex items-start gap-3.5">
-            <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600 shrink-0 mt-0.5">
+            <div className="p-2.5 rounded-lg bg-accent-50 text-accent-600 shrink-0 mt-0.5">
               <Palette className="w-6 h-6" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-3xl font-serif font-semibold text-gray-900">
+              <h2 className="text-3xl font-serif font-semibold text-ink-strong">
                 {illustrator.name}
               </h2>
-              <p className="text-sm text-gray-600 mt-1 tabular-nums">
+              <p className="text-sm text-ink-body mt-1 tabular-nums">
                 {illustrator.lifespan} · Édition {illustrator.editionYear} —{' '}
                 {illustrator.editionTitle}
               </p>
-              <p className="text-xs font-medium text-indigo-700 mt-1.5">
+              <p className="text-xs font-medium text-accent-700 mt-1.5">
                 Technique : {illustrator.technique}
               </p>
             </div>
@@ -212,21 +212,21 @@ function IllustratorDetailView({
         </div>
 
         <article className="max-w-3xl space-y-6">
-          <div className="space-y-4 text-base text-gray-700 leading-relaxed">
+          <div className="space-y-4 text-base text-ink-secondary leading-relaxed">
             {illustrator.biography.map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
             ))}
           </div>
 
           <div className="pt-2">
-            <h3 className="font-serif text-lg font-semibold text-gray-900 mb-3">
+            <h3 className="font-serif text-lg font-semibold text-ink-strong mb-3">
               Repères stylistiques
             </h3>
-            <ul className="space-y-2 text-sm text-gray-700">
+            <ul className="space-y-2 text-sm text-ink-secondary">
               {illustrator.signatureTraits.map((trait, index) => (
                 <li key={index} className="flex items-start gap-2.5">
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 shrink-0"
+                    className="w-1.5 h-1.5 rounded-full bg-accent-500 mt-2 shrink-0"
                     aria-hidden="true"
                   />
                   <span>{trait}</span>

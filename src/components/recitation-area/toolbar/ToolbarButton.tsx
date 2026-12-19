@@ -11,7 +11,7 @@ export function ToolbarButton({ onClick, title, icon }: ToolbarButtonProps) {
     <button
       type="button"
       onClick={onClick}
-      className="h-8 px-2 flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors rounded"
+      className="h-8 px-2 flex items-center justify-center text-ink-body hover:bg-surface-subtle transition-colors rounded"
       title={title}
       aria-label={title}
     >

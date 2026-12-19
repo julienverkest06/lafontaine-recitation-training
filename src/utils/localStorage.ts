@@ -1,4 +1,10 @@
 import { GAMES_CATALOG } from '../data/games';
+import {
+  DEFAULT_THEME_ID,
+  isValidThemeId,
+  THEME_STORAGE_KEY,
+  type ThemeId,
+} from '../data/themes';
 import type { GameHighScoreMap, GameId } from '../types/games';
 import type { Poem, ReaderPreferences, RecitedVerse, RecitedVersesMap } from '../types/poetry';
 
@@ -218,4 +224,13 @@ export const saveGameHighScore = (gameId: GameId, score: number): GameHighScoreM
   }
 
   return scores;
+};
+
+export const getTheme = (): ThemeId => {
+  const stored = safeGetItem(THEME_STORAGE_KEY);
+  return isValidThemeId(stored) ? stored : DEFAULT_THEME_ID;
+};
+
+export const saveTheme = (theme: ThemeId): void => {
+  safeSetItem(THEME_STORAGE_KEY, theme);
 };

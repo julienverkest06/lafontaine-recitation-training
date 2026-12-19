@@ -63,7 +63,7 @@ function renderSegments(
         aria-describedby={tooltipId}
         data-terme={segment.rawTerme}
         data-definition={segment.rawDefinition}
-        className="terme-annotation inline p-0 m-0 border-0 bg-transparent font-inherit text-inherit align-baseline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xs"
+        className="terme-annotation inline p-0 m-0 border-0 bg-transparent font-inherit text-inherit align-baseline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 rounded-xs"
       >
         {renderSegments(segment.children, key, tooltipId, true)}
       </button>
@@ -268,7 +268,7 @@ export function EnrichedVerses({
       {showLineNumbers && (
         <span
           className={cn(
-            'text-xs font-sans text-gray-500 select-none text-right shrink-0 tabular-nums',
+            'text-xs font-sans text-ink-muted select-none text-right shrink-0 tabular-nums',
             lineNumberWidthClassName
           )}
           aria-hidden="true"
@@ -276,7 +276,7 @@ export function EnrichedVerses({
           {index + 1}
         </span>
       )}
-      <p className={cn('font-serif text-gray-800', verseClassName)}>
+      <p className={cn('theme-verse-text font-serif text-ink-verse', verseClassName)}>
         {renderSegments(segments, `v-${poem.id}-${index}`, tooltipId)}
       </p>
     </div>
@@ -308,14 +308,14 @@ export function EnrichedVerses({
             zIndex: 50,
             maxWidth: `${POPOVER_MAX_WIDTH}px`,
           }}
-          className="terme-popover w-max bg-white border border-indigo-300 shadow-xl rounded-lg px-4 py-3 pointer-events-none"
+          className="theme-popover terme-popover w-max bg-surface-elevated border border-accent-300 shadow-xl rounded-lg px-4 py-3 pointer-events-none"
         >
           {popover.terme && (
-            <span className="block font-serif italic font-semibold text-indigo-700 text-sm mb-1">
+            <span className="block font-serif italic font-semibold text-accent-700 text-sm mb-1">
               {popover.terme}
             </span>
           )}
-          <p className="font-serif text-sm text-gray-700 leading-relaxed m-0">
+          <p className="font-serif text-sm text-ink-secondary leading-relaxed m-0">
             {popover.definition}
           </p>
         </div>
