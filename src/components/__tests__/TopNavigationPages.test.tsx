@@ -24,7 +24,7 @@ describe('Navigation horizontale et pages distinctes', () => {
       'page'
     );
     expect(within(nav).getByRole('link', { name: 'Lire' })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: 'Jeux' })).toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Jeux' })).not.toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Illustrateurs' })).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Blog' })).toBeInTheDocument();
 
@@ -93,11 +93,11 @@ describe('Navigation horizontale et pages distinctes', () => {
     expect(screen.getByRole('button', { name: /Tous les articles/i })).toBeInTheDocument();
   });
 
-  it('navigue vers la rubrique Jeux et vers la page Progression', () => {
+  it('navigue vers la rubrique Jeux depuis le pied de page et vers la page Progression', () => {
     render(<App />);
 
-    const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
-    fireEvent.click(within(nav).getByRole('link', { name: 'Jeux' }));
+    const footer = screen.getByRole('contentinfo');
+    fireEvent.click(within(footer).getByRole('link', { name: 'Jeux' }));
     expect(window.location.hash).toBe('#/jeux/corbeau-renard');
     expect(screen.getByRole('heading', { name: 'Jeux des Fables' })).toBeInTheDocument();
 

@@ -6,10 +6,10 @@ import {
   getAvailableBooks,
   groupFablesByBook,
   searchFables,
-  toRomanNumeral,
 } from '../../data/fablesQueries';
 import { BookFilterBar } from '../ui/BookFilterBar';
 import Card from '../ui/Card';
+import { BookHeading } from './BookHeading';
 import { EnrichedVerses } from './EnrichedVerses';
 import { FableCover } from './FableCover';
 import { ReaderControls } from './ReaderControls';
@@ -107,14 +107,7 @@ export function FableAnthology({
       ) : (
         grouped.map((group) => (
           <section key={group.livre} className="space-y-4">
-            <div className="flex items-center gap-3 px-1">
-              <h3 className="text-xl font-serif font-semibold text-gray-900">
-                Livre {toRomanNumeral(group.livre)}
-              </h3>
-              <span className="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full font-medium tabular-nums">
-                {group.poems.length} fable{group.poems.length > 1 ? 's' : ''}
-              </span>
-            </div>
+            <BookHeading livre={group.livre} fableCount={group.poems.length} />
 
             <div className="space-y-4">
               {group.poems.map((poem) => {

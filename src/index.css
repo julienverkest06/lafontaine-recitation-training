@@ -67,6 +67,20 @@
   background: #c7d2fe;
 }
 
+.bookplate-chapter-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: #312e81;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
 @media (min-width: 640px) {
   .bookplate-title-rule {
     display: inline-flex;

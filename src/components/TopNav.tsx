@@ -2,14 +2,12 @@ import { useState } from 'react';
 import {
   Award,
   BookOpen,
-  Gamepad2,
   Menu,
   Newspaper,
   Palette,
   PenLine,
   X,
 } from 'lucide-react';
-import type { GameId } from '../types/games';
 import type { AppMode } from '../types/poetry';
 import { cn } from '../lib/utils';
 import logoUrl from '../assets/logo.png';
@@ -23,7 +21,6 @@ interface NavItem {
 
 interface TopNavProps {
   mode: AppMode;
-  selectedGameId: GameId;
   versesCount: number;
   completedCount: number;
   totalFablesCount: number;
@@ -33,7 +30,6 @@ interface TopNavProps {
 
 export function TopNav({
   mode,
-  selectedGameId,
   versesCount,
   completedCount,
   totalFablesCount,
@@ -45,7 +41,6 @@ export function TopNav({
   const primaryNavItems: readonly NavItem[] = [
     { mode: 'recite', label: 'Réciter', href: '#/reciter', icon: PenLine },
     { mode: 'read', label: 'Lire', href: '#/lire', icon: BookOpen },
-    { mode: 'games', label: 'Jeux', href: `#/jeux/${selectedGameId}`, icon: Gamepad2 },
     { mode: 'illustrators', label: 'Illustrateurs', href: '#/illustrateurs', icon: Palette },
     { mode: 'blog', label: 'Blog', href: '#/blog', icon: Newspaper },
   ];

@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen } from 'lucide-react';
 import { PoemDisplay } from './components/PoemDisplay';
 import { RecitationArea } from './components/recitation-area';
 import { TopNav } from './components/TopNav';
+import { Footer } from './components/Footer';
 import { Title } from './components/Title';
 import { FableReader } from './components/reader/FableReader';
 import { FableAnthology } from './components/reader/FableAnthology';
@@ -11,11 +12,17 @@ import { RecitationCatalogPage } from './components/pages/RecitationCatalogPage'
 import { IllustratorsPage } from './components/pages/IllustratorsPage';
 import { BlogPage } from './components/pages/BlogPage';
 import { ProgressPage } from './components/pages/ProgressPage';
+import { StaticPage } from './components/pages/StaticPage';
 import { fables } from './data/fables';
 import { findFableBySlug, sortFablesByBookOrder } from './data/fablesQueries';
 import { findGameBySlug } from './data/games';
 import { findIllustratorBySlug } from './data/illustrators';
 import { findBlogPostBySlug } from './data/blogPosts';
+import {
+  findStaticPageBySlug,
+  staticPages,
+  type StaticPageSlug,
+} from './data/staticPages';
 import type { GameHighScoreMap, GameId } from './types/games';
 import type {
   AppMode,
@@ -47,6 +54,7 @@ interface HashRoute {
   view?: 'single' | 'anthology';
   slug?: string;
   gameId?: GameId;
+  staticSlug?: StaticPageSlug;
 }
 
 function getHashQuerySuffix(hash: string): string {
@@ -83,6 +91,10 @@ function parseHashRoute(hash: string): HashRoute | null {
   if (section === 'progression') {
     return { mode: 'progress' };
   }
+  const matchedStatic = findStaticPageBySlug(section);
+  if (matchedStatic) {
+    return { mode: 'static', staticSlug: matchedStatic.slug };
+  }
   return null;
 }
 
@@ -109,6 +121,7 @@ function buildCanonicalHash(state: {
   selectedGameId: GameId;
   selectedIllustratorSlug: string | null;
   selectedBlogSlug: string | null;
+  selectedStaticSlug: StaticPageSlug | null;
   readerPreferences: ReaderPreferences;
 }): string {
   switch (state.mode) {
@@ -122,6 +135,8 @@ function buildCanonicalHash(state: {
       return state.selectedBlogSlug ? `#/blog/${state.selectedBlogSlug}` : '#/blog';
     case 'progress':
       return '#/progression';
+    case 'static':
+      return `#/${state.selectedStaticSlug ?? 'a-propos'}`;
     case 'read':
       if (state.readerPreferences.view === 'single' && state.selectedPoem) {
         return `#/lire/${state.selectedPoem.slug}`;
@@ -174,6 +189,7 @@ function getInitialState(): {
   selectedGameId: GameId;
   selectedIllustratorSlug: string | null;
   selectedBlogSlug: string | null;
+  selectedStaticSlug: StaticPageSlug | null;
   readerPreferences: ReaderPreferences;
 } {
   const basePrefs = getReaderPreferences();
@@ -190,6 +206,7 @@ function getInitialState(): {
         selectedGameId: initialRoute.gameId ?? 'corbeau-renard',
         selectedIllustratorSlug: null,
         selectedBlogSlug: null,
+        selectedStaticSlug: null,
         readerPreferences: basePrefs,
       };
     }
@@ -202,6 +219,7 @@ function getInitialState(): {
         selectedGameId: 'corbeau-renard',
         selectedIllustratorSlug: initialRoute.slug ?? null,
         selectedBlogSlug: null,
+        selectedStaticSlug: null,
         readerPreferences: basePrefs,
       };
     }
@@ -214,6 +232,7 @@ function getInitialState(): {
         selectedGameId: 'corbeau-renard',
         selectedIllustratorSlug: null,
         selectedBlogSlug: initialRoute.slug ?? null,
+        selectedStaticSlug: null,
         readerPreferences: basePrefs,
       };
     }
@@ -226,6 +245,20 @@ function getInitialState(): {
         selectedGameId: 'corbeau-renard',
         selectedIllustratorSlug: null,
         selectedBlogSlug: null,
+        selectedStaticSlug: null,
+        readerPreferences: basePrefs,
+      };
+    }
+
+    if (initialRoute.mode === 'static') {
+      return {
+        mode: 'static',
+        reciteView: 'catalog',
+        selectedPoem: lastPoem,
+        selectedGameId: 'corbeau-renard',
+        selectedIllustratorSlug: null,
+        selectedBlogSlug: null,
+        selectedStaticSlug: initialRoute.staticSlug ?? 'a-propos',
         readerPreferences: basePrefs,
       };
     }
@@ -240,6 +273,7 @@ function getInitialState(): {
         selectedGameId: 'corbeau-renard',
         selectedIllustratorSlug: null,
         selectedBlogSlug: null,
+        selectedStaticSlug: null,
         readerPreferences: {
           ...basePrefs,
           view,
@@ -255,6 +289,7 @@ function getInitialState(): {
       selectedGameId: 'corbeau-renard',
       selectedIllustratorSlug: null,
       selectedBlogSlug: null,
+      selectedStaticSlug: null,
       readerPreferences: basePrefs,
     };
   }
@@ -266,6 +301,7 @@ function getInitialState(): {
     selectedGameId: 'corbeau-renard',
     selectedIllustratorSlug: null,
     selectedBlogSlug: null,
+    selectedStaticSlug: null,
     readerPreferences: basePrefs,
   };
 }
@@ -285,6 +321,9 @@ function App() {
     initial.selectedIllustratorSlug
   );
   const [selectedBlogSlug, setSelectedBlogSlug] = useState<string | null>(initial.selectedBlogSlug);
+  const [selectedStaticSlug, setSelectedStaticSlug] = useState<StaticPageSlug | null>(
+    initial.selectedStaticSlug
+  );
   const [gameHighScores, setGameHighScores] = useState<GameHighScoreMap>(() => getGameHighScores());
   const [validatedLines, setValidatedLines] = useState<boolean[]>([]);
   const [totalVersesCount, setTotalVersesCount] = useState<number>(() => getVersesCount());
@@ -344,6 +383,14 @@ function App() {
     if (route.mode === 'progress') {
       setMode('progress');
       replaceHash('#/progression');
+      return;
+    }
+
+    if (route.mode === 'static') {
+      const targetSlug = route.staticSlug ?? 'a-propos';
+      setMode('static');
+      setSelectedStaticSlug(targetSlug);
+      replaceHash(`#/${targetSlug}`);
       return;
     }
 
@@ -587,6 +634,17 @@ function App() {
     scrollToTop();
   }, [scrollToTop]);
 
+  const handleSelectStaticPage = useCallback(
+    (slug: StaticPageSlug) => {
+      setMode('static');
+      setSelectedStaticSlug(slug);
+      setIsRecitationFocused(false);
+      pushHash(`#/${slug}`);
+      scrollToTop();
+    },
+    [scrollToTop]
+  );
+
   const handleTopNavigate = useCallback(
     (targetMode: AppMode) => {
       switch (targetMode) {
@@ -608,6 +666,9 @@ function App() {
         case 'progress':
           handleOpenProgress();
           break;
+        case 'static':
+          handleSelectStaticPage(selectedStaticSlug ?? 'a-propos');
+          break;
       }
     },
     [
@@ -618,6 +679,8 @@ function App() {
       handleSelectIllustrator,
       handleSelectBlogPost,
       handleOpenProgress,
+      handleSelectStaticPage,
+      selectedStaticSlug,
     ]
   );
 
@@ -626,14 +689,15 @@ function App() {
   }, []);
 
   const activeReaderPoem = selectedPoem ?? orderedFables[0];
+  const activeStaticPage =
+    (selectedStaticSlug ? findStaticPageBySlug(selectedStaticSlug) : undefined) ?? staticPages[0];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <div className="background-overlay" />
 
       <TopNav
         mode={mode}
-        selectedGameId={selectedGameId}
         versesCount={totalVersesCount}
         completedCount={completedPoemIds.size}
         totalFablesCount={fables.length}
@@ -641,7 +705,7 @@ function App() {
         onNavigate={handleTopNavigate}
       />
 
-      <main className="container mx-auto px-4 py-8 sm:py-10">
+      <main className="flex-1 container mx-auto px-4 py-8 sm:py-10">
         <Title text="Les Fables de La Fontaine" />
 
         <div className="max-w-4xl mx-auto space-y-8">
@@ -679,6 +743,12 @@ function App() {
               recitedVerses={recitedVerses}
               completedPoemIds={completedPoemIds}
               onGoToRecitation={handleOpenRecitationCatalog}
+            />
+          ) : mode === 'static' && activeStaticPage ? (
+            <StaticPage
+              page={activeStaticPage}
+              onSelectPage={handleSelectStaticPage}
+              onBackToRecite={handleOpenRecitationCatalog}
             />
           ) : mode === 'read' ? (
             readerPreferences.view === 'anthology' ? (
@@ -764,6 +834,15 @@ function App() {
           )}
         </div>
       </main>
+
+      <Footer
+        mode={mode}
+        selectedGameId={selectedGameId}
+        selectedStaticSlug={selectedStaticSlug}
+        isFocused={isRecitationFocused}
+        onNavigate={handleTopNavigate}
+        onSelectStaticPage={handleSelectStaticPage}
+      />
     </div>
   );
 }
